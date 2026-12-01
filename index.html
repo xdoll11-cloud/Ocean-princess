@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLSTICE — Partie 1 : Les Profondeurs · Prototype</title>
+<style>
+  :root{
+    --gold:#f2b63c; --panel:#0d1220; --panel2:#141c30; --line:#25335a; --text:#dbe6f8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:#04060c radial-gradient(1100px 600px at 50% -10%, #101828 0%, #04060c 70%);
+    color:var(--text); font-family:"Trebuchet MS", Verdana, sans-serif;
+    display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px; min-height:100vh;
+  }
+  h1.logo{font-size:20px; letter-spacing:8px; color:var(--gold); text-transform:uppercase; text-shadow:0 2px 0 #000; user-select:none;}
+  h1.logo small{display:block; font-size:10px; letter-spacing:3px; color:#7288ad; margin-top:3px;}
+  #wrap{position:relative; width:min(96vw, 960px);}
+  canvas#game{width:100%; display:block; border:3px solid var(--line); border-radius:8px; image-rendering:pixelated; background:#070a14; box-shadow:0 10px 40px #000b;}
+  .hud{position:absolute; top:8px; right:10px; display:flex; gap:12px; background:#0d1220cc; border:1px solid var(--line); border-radius:6px; padding:4px 10px; font-size:13px; pointer-events:none; z-index:5;}
+  .hintbar{width:min(96vw,960px); text-align:center; font-size:12px; color:#7288ad;}
+  .hintbar b{color:var(--gold);}
+  .overlay{position:absolute; inset:0; z-index:20; display:none; background:#050810ee; border-radius:8px; overflow:hidden;}
+  .overlay.open{display:flex; flex-direction:column;}
+  .ov-head{padding:12px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; background:var(--panel);}
+  .ov-title{font-size:15px; color:var(--gold); letter-spacing:2px; text-transform:uppercase;}
+  .btn{background:var(--panel2); color:var(--text); border:1px solid #35507e; border-radius:6px; padding:8px 16px; font-size:14px; cursor:pointer; font-family:inherit; transition:.12s;}
+  .btn:hover:not(:disabled){background:#1d2c4c; border-color:var(--gold); color:#fff;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn.primary{background:#1a2c50; border-color:var(--gold); color:var(--gold); font-weight:bold;}
+  .close-x{cursor:pointer; color:#7288ad; font-size:18px; padding:2px 8px;}
+  .close-x:hover{color:#fff;}
+
+  /* title */
+  #title{align-items:center; justify-content:center; gap:14px; text-align:center;
+    background:radial-gradient(600px 380px at 50% 42%, #1c2b18 0%, #0a0e18 65%, #05070d 100%);}
+  #title .big{font-size:46px; letter-spacing:16px; color:var(--gold); text-shadow:0 0 30px #f2b63c44, 0 3px 0 #000;}
+  #title .sub{font-size:13px; letter-spacing:5px; color:#9fb3d8; margin-top:-6px;}
+  #title .part{font-size:12px; color:#6fe3a8; letter-spacing:2px;}
+  #title .keys{font-size:12px; color:#7288ad; line-height:1.9;}
+  #title .keys b{color:var(--gold);}
+  #title .btn{min-width:220px; font-size:15px; padding:11px;}
+  #title .proto{position:absolute; top:10px; left:14px; font-size:11px; color:#586d94; letter-spacing:2px;}
+  #title .flame{font-size:26px; animation:flick 1.4s infinite;}
+  @keyframes flick{50%{opacity:.55; transform:scale(.94);}}
+
+  /* dialog */
+  #dialog{z-index:30; justify-content:flex-end; pointer-events:none;}
+  #dialog .box{margin:0 14px 14px; background:#0d1220f2; border:2px solid var(--gold); border-radius:8px; padding:14px 18px; pointer-events:auto; cursor:pointer; min-height:96px;}
+  #dialog .who{color:var(--gold); font-size:13px; letter-spacing:1px; margin-bottom:6px;}
+  #dialog .txt{font-size:15px; line-height:1.55;}
+  #dialog .more{text-align:right; font-size:11px; color:#7288ad; animation:blink 1s infinite;}
+  @keyframes blink{50%{opacity:.2}}
+
+  /* battle */
+  #battle{background:radial-gradient(700px 400px at 50% 30%, #1a1430 0%, #0a0c18 70%);}
+  #battle .field{flex:1; position:relative; padding:14px; display:flex; flex-direction:column; gap:10px;}
+  #turnstrip{display:flex; gap:6px; flex-wrap:wrap; font-size:12px; color:#7288ad;}
+  #turnstrip .chip{border:1px solid var(--line); border-radius:20px; padding:2px 10px; background:var(--panel2);}
+  .zone{flex:1; display:flex; align-items:center; justify-content:center; gap:24px;}
+  .card{width:148px; background:var(--panel2); border:2px solid var(--line); border-radius:10px; padding:10px; text-align:center; position:relative; transition:.15s;}
+  .card .emo{font-size:36px; filter:drop-shadow(0 3px 2px #0008);}
+  .card .nm{font-size:12.5px; margin:4px 0 2px; color:#fff;}
+  .card .rl{font-size:10px; color:#7288ad; letter-spacing:1px;}
+  .bar{height:9px; background:#0a0f1c; border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-top:6px;}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,#3ecf6f,#8fe08f); transition:width .3s;}
+  .bar.foe i{background:linear-gradient(90deg,#d64545,#e88c8c);}
+  .card.foe{border-color:#5a2c3a;}
+  .card.pick{border-color:var(--gold); cursor:pointer; transform:translateY(-4px); box-shadow:0 6px 18px #f2b63c33;}
+  .card.hurt{animation:hurt .35s;}
+  @keyframes hurt{30%{transform:translateX(-6px); filter:brightness(2);} 60%{transform:translateX(5px);}}
+  .card.dead{opacity:.3; filter:grayscale(1);}
+  #battle .bottom{border-top:1px solid var(--line); background:var(--panel); padding:10px 14px; display:grid; grid-template-columns:1fr auto; gap:10px; min-height:118px;}
+  #blog{font-size:13px; line-height:1.5; overflow-y:auto; max-height:100px; padding-right:6px;}
+  #blog .sys{color:#7288ad;} #blog .good{color:#8fe08f;} #blog .bad{color:#e88c8c;} #blog .combo{color:var(--gold); font-weight:bold;}
+  #bactions{display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; justify-content:flex-end; max-width:340px;}
+  #bactions .btn{min-width:118px;}
+  #bactions .info{width:100%; font-size:11px; color:#7288ad; text-align:right;}
+
+  /* rewards */
+  #rewards .body{flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:14px;}
+  .sec{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px;}
+  .sec h3{color:var(--gold); font-size:14px; letter-spacing:1px; margin-bottom:8px;}
+  #skinrow{display:flex; flex-wrap:wrap; gap:10px;}
+  .skin{width:104px; border:2px solid var(--line); border-radius:8px; padding:8px; text-align:center; font-size:11px; color:#7288ad;}
+  .skin.unlocked{border-color:var(--gold); color:var(--text); box-shadow:0 0 12px #f2b63c22;}
+  .skin .se{font-size:26px;}
+  .skin .sn{margin-top:4px;}
+  #tiers div{font-size:13px; padding:4px 0; border-bottom:1px dashed #1c2946;}
+  #tiers div:last-child{border:none;}
+  #tiers b{color:var(--gold);}
+
+  /* transition / fin */
+  #fin{align-items:center; justify-content:center; text-align:center; gap:16px;
+    background:linear-gradient(#02101c 0%, #03283e 55%, #043b57 100%);}
+  #fin .water{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+  #fin .bub{position:absolute; bottom:-30px; width:8px; height:8px; border:1px solid #7fd4ff66; border-radius:50%; animation:rise linear infinite;}
+  @keyframes rise{to{transform:translateY(-620px); opacity:0;}}
+  #fin .t1{font-size:13px; letter-spacing:6px; color:#6fd0f2;}
+  #fin .t2{font-size:34px; letter-spacing:10px; color:#fff;}
+  #fin .t3{font-size:14px; color:#9fc6e0; max-width:560px; line-height:1.7;}
+  #fin .t4{font-size:12px; color:#5f88a8; letter-spacing:2px;}
+  #fin .btn{min-width:260px;}
+
+  #toast{position:absolute; top:52px; left:50%; transform:translateX(-50%); z-index:40; background:#0d1220f0; border:1px solid var(--gold); color:var(--gold); padding:8px 18px; border-radius:20px; font-size:13px; display:none; pointer-events:none; white-space:nowrap;}
+</style>
+</head>
+<body>
+  <h1 class="logo">S O L S T I C E <small>Les Cinq Profondeurs — prototype de la Partie 1 : Les Profondeurs</small></h1>
+
+  <div id="wrap">
+    <canvas id="game" width="960" height="544"></canvas>
+    <div class="hud">
+      <span title="Fins de partie complétées">🏆 <b id="hud-fins">0</b></span>
+      <span title="Équipage embarqué">⚔️ <b id="hud-crew">1</b></span>
+      <span title="Objets">🎒 <b id="hud-items">0</b></span>
+    </div>
+    <div id="toast"></div>
+
+    <!-- TITLE -->
+    <div class="overlay open" id="title">
+      <span class="proto">PROTOTYPE JOUABLE — Partie 1 sur 5</span>
+      <div class="flame">🔥</div>
+      <div class="big">SOLSTICE</div>
+      <div class="sub">LES CINQ PROFONDEURS</div>
+      <div class="part">— PARTIE 1 · LES PROFONDEURS —</div>
+      <button class="btn primary" id="btn-new">⛏️ Descendre au Creux</button>
+      <button class="btn" id="btn-continue" style="display:none">📜 Continuer la descente</button>
+      <button class="btn" id="btn-rewards">🏆 Récompenses</button>
+      <div class="keys">
+        <b>ZQSD / Flèches</b> se déplacer · <b>E</b> interagir / parler / avancer<br>
+        <b>R</b> récompenses · <b>Échap</b> fermer — sauvegarde automatique
+      </div>
+    </div>
+
+    <!-- DIALOG -->
+    <div class="overlay" id="dialog">
+      <div class="box" id="dialog-box">
+        <div class="who" id="dialog-who"></div>
+        <div class="txt" id="dialog-txt"></div>
+        <div class="more">E / clic ▼</div>
+      </div>
+    </div>
+
+    <!-- BATTLE -->
+    <div class="overlay" id="battle">
+      <div class="field">
+        <div id="turnstrip"></div>
+        <div class="zone">
+          <div style="display:flex; gap:16px;" id="party-zone"></div>
+          <div style="font-size:20px; color:#35507e;">⚔️</div>
+          <div style="display:flex; gap:16px;" id="foe-zone"></div>
+        </div>
+        <div class="bottom">
+          <div id="blog"></div>
+          <div id="bactions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARDS -->
+    <div class="overlay" id="rewards">
+      <div class="ov-head">
+        <span class="ov-title">🏆 Récompenses & réexploitation</span>
+        <span class="close-x" id="rewards-close">✕ Esc</span>
+      </div>
+      <div class="body">
+        <div class="sec" id="tiers"><h3>Paliers d'achèvement</h3></div>
+        <div class="sec"><h3>Skins de Luce — 10 au total</h3><div id="skinrow"></div></div>
+      </div>
+    </div>
+
+    <!-- FIN DE PARTIE 1 / DÉBUT PARTIE 2 -->
+    <div class="overlay" id="fin">
+      <div class="water" id="finwater"></div>
+      <div class="t1">— PARTIE 1 · LES PROFONDEURS —</div>
+      <div class="t2">TERMINÉE</div>
+      <div class="t3" id="fin-text"></div>
+      <div class="t4">— LA PARTIE 2 · L'ABÎME LUMINEUX, COMMENCE ICI —</div>
+      <button class="btn primary" id="btn-part2">🌊 Voir le début de la Partie 2</button>
+    </div>
+  </div>
+
+  <div class="hintbar">
+    <b>ZQSD/Flèches</b> bouger · <b>E</b> interagir · <b>R</b> récompenses · <b>Échap</b> fermer — la lanterne éclaire autour de toi : certaines zones exigent <b>Pix</b>, certains murs exigent <b>Brak</b>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
