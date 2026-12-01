@@ -22,7 +22,6 @@ var party_box: HBoxContainer
 var log_label: Label
 var turn_label: Label
 var actions_box: HBoxContainer
-var prompts_box: HBoxContainer
 
 signal _action_picked(a: Dictionary)
 signal _target_picked(u: Dictionary)
@@ -66,12 +65,6 @@ func _ready() -> void:
 	actions_box.add_theme_constant_override("separation", 10)
 	actions_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(actions_box)
-	prompts_box = HBoxContainer.new()
-	prompts_box.position = Vector2(20, 458)
-	prompts_box.size = Vector2(920, 76)
-	prompts_box.add_theme_constant_override("separation", 10)
-	prompts_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	root.add_child(prompts_box)
 
 func _make_label(txt: String, size: int, col: Color) -> Label:
 	var l := Label.new()
@@ -222,7 +215,7 @@ func choose_ally() -> Dictionary:
 func _pick_unit(list: Array, title: String) -> Dictionary:
 	for c in actions_box.get_children():
 		c.queue_free()
-	prompts_box.add_child(_make_label(title, 13, THEME_GOLD))
+	actions_box.add_child(_make_label(title, 13, THEME_GOLD))
 	var result: Array = [null]
 	for u in list:
 		var uu: Dictionary = u
@@ -232,9 +225,9 @@ func _pick_unit(list: Array, title: String) -> Dictionary:
 		b.pressed.connect(func():
 			result[0] = uu
 			_target_picked.emit(uu))
-		prompts_box.add_child(b)
+		actions_box.add_child(b)
 	await _target_picked
-	for c in prompts_box.get_children():
+	for c in actions_box.get_children():
 		c.queue_free()
 	return result[0]
 
@@ -385,6 +378,6 @@ func end_battle(result: String) -> void:
 		blog("Combat terminé.", THEME_GOLD)
 	await _wait(0.4)
 	visible = false
-	for c in actions_box.get_children() + prompts_box.get_children():
+	for c in actions_box.get_children():
 		c.queue_free()
 	main.ui_busy = false
