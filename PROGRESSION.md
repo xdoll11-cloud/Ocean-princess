@@ -19,6 +19,7 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Livraison 8 | Note utilisateur revisitée | Pingouin & canard gentil **retirés** → **MALDUC, le Canard des Profondeurs** : canard méchant, **mini-boss** du bosquet noir (devant la porte d'ombre) | ✅ **Validé** (« Passe à la suite ») |
 | Livraison 9 | G8 · Jalon 4 — Upgrade visuel + début Partie 2 | HD-2D : tuiles détaillées, brume, vignette, poussière, anim. Luce · **Partie 2 L'Abîme Lumineux** : carte sous-marine, Thalassa (recrue), Anguilles & Rôdeurs-Corail, mystère de la lune rayée | ✅ **Validé par l'utilisateur** | « Valider mais fait un gros upgrade visuelle » |
 | Livraison 10 | G8 · **Gros upgrade visuel HD-2D** | **Ombres portées réelles** (LightOccluder2D sur tous les murs + ombres de la lanterne), flambeau **vacillant**, lumières ambiantes **pulsantes** (champignons, cristaux, fresques, méduses, kelp, corail), **caustiques aquatiques dérivantes + bulles** en Partie 2, **spores flottantes** en Partie 1, tuiles v2 très détaillées (P1 + P2), **contour net sur les 16 sprites**, glow renforcé | ⏳ **En attente de validation** | — |
+| Livraison 11 | **Démo technique Unreal Engine 5 · HD-2D 3D** | `unreal/` : projet `SolsticeHD.uproject` + script d'éditeur qui construit la caverne 3D automatiquement (pixel art, Lumen, brume volumétrique, cristaux, Luce, aperçu sous-marin) + `unreal/UNREAL.md` (guide pas à pas) + PDF 9 | ⏳ **En attente de test utilisateur** | Choix : « Démo Unreal HD-2D » |
 
 ## Décisions en attente de ton retour
 
