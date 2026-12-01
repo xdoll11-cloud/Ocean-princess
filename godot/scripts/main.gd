@@ -529,13 +529,13 @@ func _build_rewards() -> void:
 		l.add_theme_font_size_override("font_size", 14)
 		v.add_child(l)
 	var tiers := Label.new()
-	tiers.text = "\nPaliers d'achèvement (1 fin par partie terminée) :\n" +
-		"1 fin : Skin « Braise » + Luce niveau départ boosté\n" +
-		"3 fins : Perso exclusif jouable — Crache-Spore royal\n" +
-		"5 fins : Perso exclusif jouable — Mygale de Cristal Mère\n" +
-		"10 fins : Perso exclusif jouable — LE GARDIEN ÉTEINT\n" +
-		"15 fins : Skins dorés pour tout l'équipage\n" +
-		"20 fins : L'ÉQUIPAGE COMPLET DES OMBRES (fin secrète C)"
+	tiers.text = ("\nPaliers d'achèvement (1 fin par partie terminée) :\n"
+		+ "1 fin : Skin « Braise » + Luce niveau départ boosté\n"
+		+ "3 fins : Perso exclusif jouable — Crache-Spore royal\n"
+		+ "5 fins : Perso exclusif jouable — Mygale de Cristal Mère\n"
+		+ "10 fins : Perso exclusif jouable — LE GARDIEN ÉTEINT\n"
+		+ "15 fins : Skins dorés pour tout l'équipage\n"
+		+ "20 fins : L'ÉQUIPAGE COMPLET DES OMBRES (fin secrète C)")
 	tiers.add_theme_font_size_override("font_size", 14)
 	tiers.add_theme_color_override("font_color", Color(0.78, 0.84, 0.98))
 	v.add_child(tiers)
