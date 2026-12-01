@@ -12,7 +12,8 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Livraison 2 | G5 · Direction artistique | `docs/DA.md` + **`boards.html`** (planches visuelles) + PDF | ✅ **Validé par l'utilisateur** | « Ok validé » |
 | Livraison 2 | G6 · Protocole de tests | `docs/TESTS.md` + PDF | ✅ **Validé par l'utilisateur** | idem |
 | Livraison 3 | G7 · Arbres de choix narratifs | `docs/CHOIX.md` + PDF (C1-C4, 3 fins) | ✅ **Validé par l'utilisateur** | « Ok validé » |
-| Livraison 4 | G7b · Rendus par moteur | `renders/` (5 images IA) + **`renders.html`** + reco Godot 4 HD-2D | ⏳ En attente de validation | — |
+| Livraison 4 | G7b · Rendus par moteur | `renders/` (5 images IA) + **`renders.html`** + reco Godot 4 HD-2D | ✅ **Validé par l'utilisateur** | « Le style est bien 2 » → **style 2 HD-2D retenu** |
+| Livraison 5 | G8 · Jalon 1 — Portage Godot 4 | `godot/` (projet Godot 4.3 : tilemap, mouvement, lanterne, glow HD-2D) + **`godot/GODOT.md`** | ⏳ En attente de validation | — |
 
 ## Décisions en attente de ton retour
 
@@ -25,3 +26,11 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 ## Prochaines étapes (après validation G7)
 
 - G8 : portage Godot (vertical slice Partie 1)
+
+## État courant — G8 · Portage Godot 4 (3 jalons)
+
+| Jalon | Contenu | Statut |
+|---|---|---|
+| Jalon 1 | Tilemap + mouvement + collision + lanterne (PointLight2D) + glow HD-2D + mur fissuré cassable | ⏳ **Livré, en attente de validation** |
+| Jalon 2 | Combat tour par tour + recrutement Brak & Pix (réel, à la place de la démo L) | À venir |
+| Jalon 3 | Boss Gardien Éteint 2 phases + transition vers la Partie 2 (sous l'eau) | À venir |
