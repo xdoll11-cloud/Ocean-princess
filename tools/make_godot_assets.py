@@ -133,3 +133,93 @@ for y in range(L):
         px[x,y]=(255,255,255,int(255*(a**1.6)))
 lit.save('godot/assets/light_radial.png')
 print('light_radial.png OK')
+
+# ---------- SPRITES entités (24x32 sauf mention) ----------
+def new_sprite(w, h):
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im)
+
+# Ancien Fenn (vieillard barbe grise)
+fenn, d = new_sprite(24, 32)
+d.rectangle([7, 14, 16, 29], fill=(90, 82, 110))            # robe
+d.ellipse([6, 2, 17, 14], fill=(219, 190, 160))             # visage
+d.polygon([(8, 10), (16, 10), (14, 24), (10, 24)], fill=(228, 226, 230))  # barbe
+d.rectangle([6, 2, 17, 4], fill=(120, 110, 140))            # cheveux
+d.rectangle([10, 7, 11, 9], fill=(30, 28, 40)); d.rectangle([13, 7, 14, 9], fill=(30, 28, 40))
+fenn.save('godot/assets/fenn.png')
+
+# Brak (taupe contremaître + marteau)
+brak, d = new_sprite(28, 32)
+d.rectangle([6, 12, 21, 30], fill=(122, 82, 52))            # corps
+rect_x = 6
+d.rectangle([6, 12, 9, 30], fill=(96, 62, 38))
+d.ellipse([8, 2, 20, 14], fill=(150, 104, 66))              # tête
+d.rectangle([8, 2, 20, 5], fill=(96, 62, 38))
+d.rectangle([12, 7, 14, 9], fill=(24, 20, 28)); d.rectangle([17, 7, 19, 9], fill=(24, 20, 28))
+d.rectangle([5, 16, 8, 18], fill=(96, 62, 38))              # bras
+rect_x = 0
+d.rectangle([0, 8, 5, 12], fill=(120, 124, 136))            # manche
+rect_x = 0
+d.rectangle([0, 6, 3, 14], fill=(180, 150, 90))             # tête du marteau
+d.rectangle([3, 14, 9, 19], fill=(168, 132, 74))            # tablier
+brak.save('godot/assets/brak.png')
+
+# Pix (champignonne lumineuse cyan)
+pix, d = new_sprite(20, 24)
+d.rectangle([8, 12, 12, 21], fill=(230, 245, 240))          # pied
+d.ellipse([2, 2, 17, 13], fill=(111, 227, 168), outline=(201, 245, 221))  # chapeau
+d.rectangle([6, 5, 8, 7], fill=(230, 255, 240)); d.rectangle([11, 4, 13, 6], fill=(230, 255, 240))
+d.rectangle([9, 15, 10, 17], fill=(40, 60, 56)); d.rectangle([8, 14, 11, 15], fill=(40, 60, 56))
+pix.save('godot/assets/pix.png')
+
+# Rongelot (rat)
+r, d = new_sprite(24, 20)
+d.ellipse([2, 6, 18, 17], fill=(120, 100, 130))             # corps
+d.ellipse([14, 3, 23, 12], fill=(136, 114, 146))            # tête
+d.polygon([(17, 2), (19, 2), (18, 6)], fill=(214, 180, 170))
+d.polygon([(21, 2), (23, 2), (22, 6)], fill=(214, 180, 170))
+d.rectangle([16, 7, 17, 9], fill=(240, 80, 80)); d.rectangle([20, 7, 21, 9], fill=(240, 80, 80))
+d.rectangle([0, 8, 4, 12], fill=(160, 140, 150))            # queue
+r.save('godot/assets/rongelot.png')
+
+# Crache-Spore (blob violet)
+s, d = new_sprite(22, 20)
+d.ellipse([2, 4, 19, 18], fill=(178, 102, 204), outline=(120, 70, 140))
+d.ellipse([6, 7, 10, 11], fill=(240, 200, 250)); d.ellipse([13, 8, 17, 12], fill=(240, 200, 250))
+d.ellipse([8, 12, 14, 17], fill=(150, 84, 172))
+s.save('godot/assets/spore.png')
+
+# Mygale de Cristal
+m, d = new_sprite(26, 18)
+d.ellipse([7, 5, 18, 14], fill=(122, 156, 190))
+d.ellipse([9, 7, 13, 11], fill=(190, 224, 246))
+d.rectangle([14, 8, 15, 10], fill=(20, 30, 46)); d.rectangle([10, 8, 11, 10], fill=(20, 30, 46))
+for k, ox in enumerate([2, 5, 19, 22]):
+    d.line([(ox, 5), (ox + (-1 if ox < 13 else 1), 16)], fill=(96, 126, 156), width=2)
+m.save('godot/assets/mygale.png')
+
+# Coffre (scellé)
+c, d = new_sprite(24, 20)
+d.rectangle([2, 8, 21, 18], fill=(110, 74, 42), outline=(70, 46, 26))
+d.rectangle([2, 4, 21, 9], fill=(134, 90, 50), outline=(70, 46, 26))
+d.rectangle([10, 8, 13, 13], fill=(220, 186, 92))           # serrure
+d.rectangle([11, 4, 12, 8], fill=(242, 140, 90))            # sceau ambré
+c.save('godot/assets/chest.png')
+
+# Autel de Flamme (brasero)
+a, d = new_sprite(24, 26)
+d.polygon([(6, 18), (18, 18), (14, 25), (10, 25)], fill=(96, 90, 110))
+d.rectangle([4, 16, 20, 19], fill=(120, 112, 132))
+d.polygon([(12, 2), (17, 12), (12, 16), (7, 12)], fill=(242, 140, 51))
+d.polygon([(12, 5), (15, 11), (12, 14), (9, 11)], fill=(255, 214, 120))
+a.save('godot/assets/autel.png')
+
+# Panneau en bois
+sg, d = new_sprite(24, 24)
+d.rectangle([10, 14, 13, 23], fill=(96, 70, 44))
+d.rectangle([3, 3, 21, 14], fill=(134, 98, 58), outline=(70, 50, 30))
+d.rectangle([6, 6, 18, 8], fill=(70, 50, 30))
+d.rectangle([6, 10, 15, 12], fill=(70, 50, 30))
+sg.save('godot/assets/sign.png')
+
+print('sprites entités OK')

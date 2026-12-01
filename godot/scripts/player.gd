@@ -1,5 +1,5 @@
 extends Node2D
-## Luce — déplacement + lanterne (jalon 1)
+## Luce — déplacement, lanterne, interaction (jalon 2)
 
 const TILE := 32
 const SPEED := 150.0
@@ -9,6 +9,8 @@ var main: Node2D
 var light: PointLight2D
 var pix := false
 var e_cd := 0.0
+var trail: Array = []
+var followers: Array = []
 
 func _ready() -> void:
 	var spr := Sprite2D.new()
@@ -34,13 +36,25 @@ func on_pix() -> void:
 	light.texture_scale = 0.95
 	light.energy = 1.3
 
+func add_follower(id: String) -> void:
+	var texs := {
+		"brak": preload("res://assets/brak.png"),
+		"pix": preload("res://assets/pix.png"),
+	}
+	var s := Sprite2D.new()
+	s.texture = texs[id]
+	main.add_child(s)
+	s.position = position
+	followers.append(s)
+
 func _process(delta: float) -> void:
 	e_cd = maxf(0.0, e_cd - delta)
-	if Input.is_key_pressed(KEY_L) and not pix and main:
-		main.set_pix(true)
 	if Input.is_key_pressed(KEY_E) and e_cd == 0.0:
-		e_cd = 0.4
-		_try_break_wall()
+		e_cd = 0.25
+		main.on_e()
+		return
+	if main.ui_busy or main.dialog_open:
+		return
 	var dir := Vector2.ZERO
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q):
 		dir.x -= 1
@@ -54,21 +68,19 @@ func _process(delta: float) -> void:
 		return
 	var step := dir.normalized() * SPEED * delta
 	_move(step)
+	_follow()
 
 func _move(step: Vector2) -> void:
-	if not main.is_blocked(_cell(position + Vector2(step.x, 0))):
+	if not main.is_blocked(main.cell_of(position + Vector2(step.x, 0))):
 		position.x += step.x
-	if not main.is_blocked(_cell(position + Vector2(0, step.y))):
+	if not main.is_blocked(main.cell_of(position + Vector2(0, step.y))):
 		position.y += step.y
 
-func _cell(pos: Vector2) -> Vector2i:
-	return Vector2i(floori(pos.x / float(TILE)), floori(pos.y / float(TILE)))
-
-func _try_break_wall() -> void:
-	for off: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		var c: Vector2i = _cell(position) + off
-		if c.y < 0 or c.y >= MapData.MH or c.x < 0 or c.x >= MapData.MW:
-			continue
-		if MapData.MAP[c.y][c.x] == "w" and main.is_blocked(c):
-			main.break_wall(c)
-			return
+func _follow() -> void:
+	trail.append(position)
+	if trail.size() > 48:
+		trail.pop_front()
+	for i in followers.size():
+		var idx: int = trail.size() - 1 - 12 * (i + 1)
+		if idx >= 0:
+			followers[i].position = trail[idx]
