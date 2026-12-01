@@ -222,4 +222,32 @@ d.rectangle([6, 6, 18, 8], fill=(70, 50, 30))
 d.rectangle([6, 10, 15, 12], fill=(70, 50, 30))
 sg.save('godot/assets/sign.png')
 
+# Le Gardien Éteint (grande statue-golem, lanterne de poitrine morte) 32x44
+g, d = new_sprite(32, 44)
+d.rectangle([8, 14, 24, 40], fill=(52, 46, 66), outline=(34, 30, 46))      # torse pierre
+d.rectangle([4, 18, 10, 34], fill=(46, 40, 58), outline=(34, 30, 46))      # bras G
+d.rectangle([22, 18, 28, 34], fill=(46, 40, 58), outline=(34, 30, 46))     # bras D
+d.rectangle([11, 38, 15, 43], fill=(40, 35, 52))
+d.rectangle([17, 38, 21, 43], fill=(40, 35, 52))
+d.rectangle([10, 2, 22, 16], fill=(58, 52, 74), outline=(34, 30, 46))      # tête
+d.rectangle([13, 7, 15, 9], fill=(16, 14, 24)); d.rectangle([19, 7, 21, 9], fill=(16, 14, 24))
+d.ellipse([12, 22, 20, 30], fill=(38, 34, 48))                              # lanterne morte
+d.rectangle([15, 25, 17, 28], fill=(70, 64, 84))                            # braise éteinte
+d.line([(10, 16), (16, 20), (22, 16)], fill=(88, 80, 104), width=1)         # fissure
+for k, (mx, my) in enumerate([(9, 33), (23, 21), (14, 40)]):
+    d.rectangle([mx, my, mx + 2, my + 1], fill=(80, 120, 96))               # mousse
+g.save('godot/assets/gardien.png')
+
+# Le Plongeon (bateau-lanterne rond, lanterne éteinte) 44x30
+p, d = new_sprite(44, 30)
+d.rectangle([6, 14, 38, 22], fill=(122, 95, 64), outline=(80, 60, 38))      # coque
+d.rectangle([4, 18, 40, 24], fill=(96, 72, 46), outline=(80, 60, 38))       # fond
+d.rectangle([14, 8, 30, 16], fill=(140, 108, 72), outline=(80, 60, 38))     # cabine
+d.rectangle([19, 10, 24, 14], fill=(50, 70, 84))                            # hublot
+d.rectangle([10, 5, 13, 12], fill=(90, 70, 46))                             # mât lanterne
+d.rectangle([8, 3, 15, 7], fill=(70, 64, 84), outline=(50, 46, 60))         # lanterne éteinte
+d.rectangle([11, 4, 12, 6], fill=(60, 56, 70))
+d.line([(2, 22), (6, 26)], fill=(96, 72, 46), width=2)
+p.save('godot/assets/plongeon.png')
+
 print('sprites entités OK')

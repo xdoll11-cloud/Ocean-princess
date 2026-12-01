@@ -14,7 +14,8 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Livraison 3 | G7 · Arbres de choix narratifs | `docs/CHOIX.md` + PDF (C1-C4, 3 fins) | ✅ **Validé par l'utilisateur** | « Ok validé » |
 | Livraison 4 | G7b · Rendus par moteur | `renders/` (5 images IA) + **`renders.html`** + reco Godot 4 HD-2D | ✅ **Validé par l'utilisateur** | « Le style est bien 2 » → **style 2 HD-2D retenu** |
 | Livraison 5 | G8 · Jalon 1 — Portage Godot 4 | `godot/` (projet Godot 4.3 : tilemap, mouvement, lanterne, glow HD-2D) + **`godot/GODOT.md`** | ✅ **Validé par l'utilisateur** | « Test ok » (Godot 4.7.2) |
-| Livraison 6 | G8 · Jalon 2 — Combat + recrutement | `godot/` : combat tour par tour, Brak & Pix recrutables, dialogues, coffres, XP | ⏳ En attente de validation | — |
+| Livraison 6 | G8 · Jalon 2 — Combat + recrutement | `godot/` : combat tour par tour, Brak & Pix recrutables, dialogues, coffres, XP | ✅ **Validé par l'utilisateur** | « Validé » |
+| Livraison 7 | G8 · Jalon 3 — Boss + fin de Partie 1 | `godot/` : Gardien Éteint (2 phases), écran de fin, Récompenses (R), skin « Braise », transition Partie 2 | ⏳ En attente de validation | — |
 
 ## Décisions en attente de ton retour
 
@@ -33,5 +34,5 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Jalon | Contenu | Statut |
 |---|---|---|
 | Jalon 1 | Tilemap + mouvement + collision + lanterne (PointLight2D) + glow HD-2D + mur fissuré cassable | ✅ **Validé** (« Test ok ») |
-| Jalon 2 | Combat tour par tour + recrutement réel Brak & Pix + dialogues + coffres + XP | ⏳ **Livré, en attente de validation** |
-| Jalon 3 | Boss Gardien Éteint 2 phases + écran de fin + transition vers la Partie 2 (sous l'eau) | À venir |
+| Jalon 2 | Combat tour par tour + recrutement réel Brak & Pix + dialogues + coffres + XP | ✅ **Validé** |
+| Jalon 3 | Boss Gardien Éteint 2 phases + écran de fin + skin « Braise » + transition Partie 2 | ⏳ **Livré, en attente de validation** |

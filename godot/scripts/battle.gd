@@ -373,7 +373,7 @@ func _combined_attacks() -> void:
 
 func end_battle(result: String) -> void:
 	over = true
-	main.battle_result(result, party[0])
+	await main.battle_result(result, party[0])
 	if result != "lose":
 		blog("Combat terminé.", THEME_GOLD)
 	await _wait(0.4)

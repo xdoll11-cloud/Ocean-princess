@@ -20,6 +20,8 @@ const TEX := {
 	"chest": preload("res://assets/chest.png"),
 	"autel": preload("res://assets/autel.png"),
 	"sign": preload("res://assets/sign.png"),
+	"gardien": preload("res://assets/gardien.png"),
+	"plongeon": preload("res://assets/plongeon.png"),
 }
 
 var tilemap: TileMapLayer
@@ -52,6 +54,9 @@ signal dialog_advanced
 var toast_label: Label
 var crew_label: Label
 var toast_t := 0.0
+var fins := 0
+var fin_layer: CanvasLayer
+var rewards_layer: CanvasLayer
 
 func _ready() -> void:
 	_build_tilemap()
@@ -201,6 +206,9 @@ func _spawn_entities() -> void:
 	_add_ent("chest", "hammer", "chest", 15, 3, "", "Coffre scellé", "hammer")
 	_add_ent("chest", "c1", "chest", 9, 4, "", "Coffre", "pain")
 	_add_ent("chest", "c2", "chest", 26, 11, "", "Coffre", "pain2")
+	if not flags.has("boss"):
+		_add_ent("boss", "gardien", "gardien", 23, 8, "", "LE GARDIEN ÉTEINT")
+	_add_ent("sub", "plongeon", "plongeon", 23, 11, "", "Le Plongeon")
 	var foes := [["rongelot", 8, 4], ["rongelot", 13, 5], ["spore", 16, 12], ["spore", 14, 9],
 		["mygale", 13, 11], ["mygale", 17, 12], ["rongelot", 25, 4]]
 	for i in foes.size():
@@ -276,6 +284,10 @@ func interact() -> void:
 				toast("La flamme enregistre votre descente.")
 			"chest":
 				_open_chest(e)
+			"boss":
+				await _boss(e)
+			"sub":
+				await _sub(e)
 	_check_cracked_wall()
 
 func _npc(e: Dictionary) -> void:
@@ -306,6 +318,21 @@ func _npc(e: Dictionary) -> void:
 				player.on_pix()
 				_sync_crew()
 				await say(GameData.DIALOGS["pix_join"], "Pix")
+
+func _boss(e: Dictionary) -> void:
+	if crew.size() < 2:
+		await say(["Le Gardien Éteint ne bouge pas. Sa lanterne de poitrine est morte.",
+			"(Il manque quelque chose à votre équipage : l'Ancien parlait d'un contremaître ET d'une lumière vive.)"],
+			"Le Gardien Éteint")
+		return
+	await say(["Le Gardien Éteint se tourne vers vous. La pierre craque. Ça commence."], "Le Gardien Éteint")
+	battle.start_battle(["gardien"])
+
+func _sub(_e: Dictionary) -> void:
+	if not flags.has("boss"):
+		await say(["Le Plongeon attend. Sa lanterne est morte — et entre lui et vous, le Gardien Éteint surveille le quai."], "Le Plongeon")
+	else:
+		await say(["Le Plongeon est prêt. Sa lanterne attend ton Souffle de Braise."], "Le Plongeon")
 
 func _open_chest(e: Dictionary) -> void:
 	opened[e["id"]] = true
@@ -341,6 +368,8 @@ func _sync_crew() -> void:
 	var names := "Luce"
 	for id in crew:
 		names += ", " + GameData.COMP[id]["name"]
+	if fins >= 1:
+		names += "   ·   Fins : %d/5   ·   Skin « Braise » débloqué" % fins
 	crew_label.text = "Équipage : " + names
 
 func toast(t: String) -> void:
@@ -395,10 +424,135 @@ func battle_result(result: String, hero_u: Dictionary) -> void:
 			toast("Luce passe niveau %d ! (+2 ATK, +8 PV max)" % hero_level)
 		hero_hp = clampi(hero_hp + roundi(hero_max_hp * 0.25),
 			roundi(hero_max_hp * 0.4), hero_max_hp)
+		if battle.foes.any(func(f): return f["boss"]):
+			flags["boss"] = true
+			await end_of_part1()
 	elif result == "lose":
 		toast("L'équipage s'évanouit… et se réveille à l'autel de flamme.")
 		hero_hp = maxi(1, roundi(hero_max_hp * 0.5))
 		player.position = Vector2(4 * TILE + 16, 10 * TILE + 16)
+
+# ---------------------------------------------------------------- fin de partie 1
+func end_of_part1() -> void:
+	await say([
+		"… Le Gardien tombe à genoux. Dans sa poitrine éteinte, une voix — minuscule, fatiguée — murmure :",
+		"« Elle dort encore… la Princesse de l'eau. »",
+		"Brak : « … J'ai pas tout suivi, mais j'aime pas cette phrase. »",
+		"Derrière le quai, sous les fresques : LE PLONGEON. Le bateau-lanterne des gravures. À l'identique."],
+		"Les Profondeurs")
+	fins = 1
+	_sync_crew()
+	_open_fin()
+
+func _open_fin() -> void:
+	if fin_layer != null:
+		fin_layer.visible = true
+		return
+	fin_layer = CanvasLayer.new()
+	fin_layer.layer = 30
+	add_child(fin_layer)
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.03, 0.08, 0.96)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	fin_layer.add_child(bg)
+	var v := VBoxContainer.new()
+	v.position = Vector2(140, 120)
+	v.custom_minimum_size = Vector2(680, 0)
+	v.add_theme_constant_override("separation", 14)
+	fin_layer.add_child(v)
+	var t := Label.new()
+	t.text = "FIN DE LA PARTIE 1 — LES PROFONDEURS"
+	t.add_theme_font_size_override("font_size", 24)
+	t.add_theme_color_override("font_color", Color(1.0, 0.84, 0.4))
+	v.add_child(t)
+	var body := Label.new()
+	body.text = "Luce rallume la lanterne du Plongeon de son Souffle de Braise.\n\nLe submersible s'enfonce dans les eaux noires du puits central —\net la Partie 2 s'ouvre sous l'eau, dans la même respiration.\n\nRecompense débloquée : Skin n°1 de Luce — « Braise »\n\n(Fins accomplies : 1/5 — récompense palier 1 fin : Skin « Braise »)"
+	body.add_theme_font_size_override("font_size", 15)
+	body.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0))
+	v.add_child(body)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	v.add_child(h)
+	var b1 := Button.new()
+	b1.text = "Récompenses (R)"
+	b1.custom_minimum_size = Vector2(200, 44)
+	b1.pressed.connect(_toggle_rewards)
+	h.add_child(b1)
+	var b2 := Button.new()
+	b2.text = "Continuer (Partie 2 bientôt)"
+	b2.custom_minimum_size = Vector2(260, 44)
+	b2.pressed.connect(_close_fin)
+	h.add_child(b2)
+
+func _close_fin() -> void:
+	if fin_layer != null:
+		fin_layer.visible = false
+	ui_busy = false
+	toast("La Partie 2 — sous l'eau — arrive au prochain jalon. Explore le Creux en attendant !")
+
+func _toggle_rewards() -> void:
+	if rewards_layer == null:
+		_build_rewards()
+	rewards_layer.visible = not rewards_layer.visible
+
+func _build_rewards() -> void:
+	rewards_layer = CanvasLayer.new()
+	rewards_layer.layer = 35
+	rewards_layer.visible = false
+	add_child(rewards_layer)
+	var bg := ColorRect.new()
+	bg.color = Color(0.03, 0.04, 0.09, 0.96)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	rewards_layer.add_child(bg)
+	var v := VBoxContainer.new()
+	v.position = Vector2(120, 40)
+	v.custom_minimum_size = Vector2(720, 0)
+	v.add_theme_constant_override("separation", 8)
+	rewards_layer.add_child(v)
+	var t := Label.new()
+	t.text = "RECOMPENSES — Skins & Paliers"
+	t.add_theme_font_size_override("font_size", 22)
+	t.add_theme_color_override("font_color", Color(1.0, 0.84, 0.4))
+	v.add_child(t)
+	var skins := ["Braise", "Lanterne d'Or", "Marée", "Fanal", "Nuée",
+		"Cendré", "Irradié", "Éclipse", "Allumeur", "Solstice"]
+	for i in skins.size():
+		var l := Label.new()
+		if i == 0 and fins >= 1:
+			l.text = "Skin %d — %s  [DEBLOQUE]" % [i + 1, skins[i]]
+			l.add_theme_color_override("font_color", Color(0.55, 0.95, 0.65))
+		else:
+			l.text = "Skin %d — %s  [verrouillé]" % [i + 1, skins[i]]
+			l.add_theme_color_override("font_color", Color(0.45, 0.5, 0.65))
+		l.add_theme_font_size_override("font_size", 14)
+		v.add_child(l)
+	var tiers := Label.new()
+	tiers.text = "\nPaliers d'achèvement (1 fin par partie terminée) :\n" +
+		"1 fin : Skin « Braise » + Luce niveau départ boosté\n" +
+		"3 fins : Perso exclusif jouable — Crache-Spore royal\n" +
+		"5 fins : Perso exclusif jouable — Mygale de Cristal Mère\n" +
+		"10 fins : Perso exclusif jouable — LE GARDIEN ÉTEINT\n" +
+		"15 fins : Skins dorés pour tout l'équipage\n" +
+		"20 fins : L'ÉQUIPAGE COMPLET DES OMBRES (fin secrète C)"
+	tiers.add_theme_font_size_override("font_size", 14)
+	tiers.add_theme_color_override("font_color", Color(0.78, 0.84, 0.98))
+	v.add_child(tiers)
+	var b := Button.new()
+	b.text = "Fermer (R)"
+	b.custom_minimum_size = Vector2(160, 40)
+	b.pressed.connect(_toggle_rewards)
+	v.add_child(b)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_R:
+			_toggle_rewards()
+		elif event.keycode == KEY_ESCAPE:
+			_close_fin()
+			if rewards_layer != null:
+				rewards_layer.visible = false
 
 # ---------------------------------------------------------------- collisions
 func is_blocked(cell: Vector2i) -> bool:

@@ -1,9 +1,10 @@
-# 🎮 SOLSTICE — Portage Godot 4 · Jalons 1 & 2
+# 🎮 SOLSTICE — Portage Godot 4 · Jalons 1, 2 & 3
 
 Version du jeu réel dans **Godot 4.3+** (compatible avec toutes les 4.x, dont 4.7), rendu **HD-2D** retenu (style 2) :
 tilemap pixel art + `CanvasModulate` sombre + **glow** (`WorldEnvironment`) + **PointLight2D** (lanterne).
 
-**Jalon 2 ajouté** : combat tour par tour complet (porté du prototype HTML), recrutement réel de Brak et Pix, dialogues, coffres, rencontres, XP/niveaux.
+**Jalon 2** : combat tour par tour complet, recrutement réel de Brak et Pix, dialogues, coffres, rencontres, XP/niveaux.
+**Jalon 3** : boss Gardien Éteint (2 phases), fin de la Partie 1, écran Récompenses, transition annoncée vers la Partie 2.
 
 ---
 
@@ -21,9 +22,11 @@ tilemap pixel art + `CanvasModulate` sombre + **glow** (`WorldEnvironment`) + **
 | Touche | Action |
 |---|---|
 | **ZQSD** / **WASD** / **Flèches** | Déplacer Luce |
-| **E** | Interagir (parler, coffres, fresques, autel) · avancer les dialogues · casser un mur fissuré (une fois Brak recruté) |
+| **E** | Interagir (parler, coffres, fresques, autel, Gardien, Plongeon) · avancer les dialogues · casser un mur fissuré (une fois Brak recruté) |
+| **R** | Écran Récompenses (skins + paliers) |
+| **Échap** | Fermer les écrans Fin / Récompenses |
 
-**Le parcours complet est jouable :** Ancien Fenn → coffre du marteau (derrière le mur fissuré en haut, accessible par le couloir nord) → Brak rejoint l'équipage → Pix (bosquet noir, au sud) rejoint et élargit la lanterne → la porte d'ombre s'ouvre. Les ennemis errants (Rongelots, Crache-Spores, Mygales) déclenchent le **combat tour par tour** au contact. Les murs fissurés ne cèdent qu'avec Brak.
+**Le parcours complet est jouable, de A à Z :** Ancien Fenn → coffre du marteau (derrière le mur fissuré, en haut) → Brak rejoint l'équipage → Pix (bosquet noir, au sud) rejoint et élargit la lanterne → la porte d'ombre s'ouvre → Docks à l'est → **boss LE GARDIEN ÉTEINT** (E près de lui avec les 2 compagnons ; il entre en **frénésie** à mi-vie, +4 ATK et nouveau sort « Poing de Cendre ») → dialogue final → **écran de fin de Partie 1** + Skin « Braise » débloqué (R) → transition annoncée vers la Partie 2 (sous l'eau).
 
 ## 3. Ce que contiennent les jalons 1 & 2 (périmètre)
 
@@ -59,9 +62,13 @@ godot/
 └── assets/                # tileset, sprites, light_radial (générés)
 ```
 
-## 5. Jalon 3 (à venir après ta validation)
+## 5. Et après ?
 
-**Boss Gardien Éteint** (2 phases, frénésie) + le Plongeon + écran de fin de Partie 1 + skin « Braise » + transition vers la Partie 2 (sous l'eau).
+Le **vertical slice Partie 1 est complet** (jalons 1-2-3). Prochaines étapes proposées :
+1. **Upgrade visuel HD-2D** du prototype Godot (tileset détaillé, brume, particules, animations) pour approcher la planche cible
+2. **Sauvegarde** dans Godot (l'autel de flamme enregistrera vraiment)
+3. **Début de la Partie 2 — sous l'eau** (nouvelle carte, nouvelle palette, Thalassa)
+4. Passage complet aux **choix narratifs C1-C4** validés en G7
 
 ## 6. Si un souci à l'ouverture
 
