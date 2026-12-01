@@ -1,5 +1,6 @@
 extends Node2D
-## SOLSTICE — Jalon 2 : monde (entités, dialogues, recrutement) + combat tour par tour
+## SOLSTICE — Partie 1 (Les Profondeurs) + début Partie 2 (L'Abîme Lumineux)
+## Jalon 4 : upgrade visuel HD-2D (brume, vignette, poussière, tuiles détaillées) + Partie 2
 
 const TILE := 32
 const ATLAS := {
@@ -8,6 +9,11 @@ const ATLAS := {
 	"m": Vector2i(4, 0), "c": Vector2i(5, 0), "F": Vector2i(6, 0),
 	"d": Vector2i(7, 0), ";": Vector2i(3, 1),
 	"D": Vector2i(0, 1), "w": Vector2i(1, 1), "p": Vector2i(2, 1),
+}
+const ATLAS2 := {
+	".": Vector2i(0, 0), ",": Vector2i(1, 0),
+	"#": Vector2i(2, 0),
+	"k": Vector2i(4, 0), "j": Vector2i(5, 0), "r": Vector2i(6, 0), "c": Vector2i(7, 0),
 }
 const LIGHT_TEX := preload("res://assets/light_radial.png")
 const TEX := {
@@ -23,14 +29,22 @@ const TEX := {
 	"gardien": preload("res://assets/gardien.png"),
 	"plongeon": preload("res://assets/plongeon.png"),
 	"malded": preload("res://assets/malded.png"),
+	"thalassa": preload("res://assets/thalassa.png"),
+	"anguile": preload("res://assets/anguile.png"),
+	"rodeur": preload("res://assets/rodeur.png"),
 }
+const FOG_TEX := preload("res://assets/fog.png")
+const VIGNETTE_TEX := preload("res://assets/vignette.png")
 
 var tilemap: TileMapLayer
 var player: Node2D
+var cm: CanvasModulate
+var lights: Array = []
 var broken := {}
 var pix := false
 
 # état de partie
+var part := 1
 var crew: Array = []
 var inv_pain := 2
 var flags := {}
@@ -41,6 +55,7 @@ var hero_atk := 12
 var hero_xp := 0
 var hero_level := 1
 var ui_busy := false
+var fins := 0
 
 var ents: Array = []
 var battle: CanvasLayer
@@ -52,27 +67,36 @@ var dialog_text: Label
 var dialog_open := false
 signal dialog_advanced
 
+# HUD & overlays
 var toast_label: Label
 var crew_label: Label
 var toast_t := 0.0
-var fins := 0
 var fin_layer: CanvasLayer
 var rewards_layer: CanvasLayer
+var fog_rects: Array = []
+var fog_base: Array = []
+var world_t := 0.0
 
 func _ready() -> void:
 	_build_tilemap()
 	_build_atmosphere()
+	_build_overlays()
 	_build_dialog_ui()
 	_build_hud()
 	_spawn_player()
-	_mushroom_lights()
-	_spawn_entities()
+	_ambient_lights()
+	_spawn_entities_p1()
 	battle = preload("res://scripts/battle.gd").new()
 	battle.main = self
 	add_child(battle)
 	_intro()
 
 func _process(delta: float) -> void:
+	world_t += delta
+	for i in fog_rects.size():
+		var f: TextureRect = fog_rects[i]
+		var b: Vector2 = fog_base[i]
+		f.position = b + Vector2(sin(world_t * 0.10 + i * 2.1) * 46.0, cos(world_t * 0.07 + i * 1.3) * 28.0)
 	if toast_label.visible:
 		toast_t -= delta
 		if toast_t <= 0.0:
@@ -81,31 +105,36 @@ func _process(delta: float) -> void:
 		_wander_foes(delta)
 
 # ---------------------------------------------------------------- construction
+func cur_map() -> Array:
+	return MapData2.MAP if part == 2 else MapData.MAP
+
 func _build_tilemap() -> void:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(TILE, TILE)
 	var src := TileSetAtlasSource.new()
-	src.texture = load("res://assets/tileset.png")
+	src.texture = load("res://assets/tileset.png" if part == 1 else "res://assets/tileset2.png")
 	src.texture_region_size = Vector2i(TILE, TILE)
-	for coords: Vector2i in ATLAS.values():
+	var atlas: Dictionary = ATLAS if part == 1 else ATLAS2
+	for coords: Vector2i in atlas.values():
 		src.create_tile(coords)
 	ts.add_source(src, 0)
 	tilemap = TileMapLayer.new()
 	tilemap.tile_set = ts
+	var map: Array = cur_map()
 	for y in MapData.MH:
 		for x in MapData.MW:
-			var ch: String = MapData.MAP[y][x]
-			if not ATLAS.has(ch):
+			var ch: String = map[y][x]
+			if not atlas.has(ch):
 				continue
-			var coords: Vector2i = ATLAS[ch]
-			if ch == "#":
-				coords = Vector2i(2, 0) if (x + y) % 2 == 0 else Vector2i(3, 0)
+			var coords: Vector2i = atlas[ch]
+			if ch == "#" and (x + y) % 2 == 1:
+				coords = Vector2i(3, 0)
 			tilemap.set_cell(Vector2i(x, y), 0, coords)
 	add_child(tilemap)
 
 func _build_atmosphere() -> void:
-	var cm := CanvasModulate.new()
-	cm.color = Color(0.22, 0.2, 0.34)
+	cm = CanvasModulate.new()
+	cm.color = Color(0.22, 0.2, 0.34) if part == 1 else Color(0.10, 0.16, 0.30)
 	add_child(cm)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CANVAS
@@ -116,6 +145,37 @@ func _build_atmosphere() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+
+func _build_overlays() -> void:
+	var fog_layer := CanvasLayer.new()
+	fog_layer.layer = 5
+	add_child(fog_layer)
+	var fog_mat := CanvasItemMaterial.new()
+	fog_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for i in 3:
+		var f := TextureRect.new()
+		f.texture = FOG_TEX
+		f.custom_minimum_size = Vector2(520, 520)
+		f.size = Vector2(520, 520)
+		f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		f.stretch_mode = TextureRect.STRETCH_SCALE
+		f.material = fog_mat
+		f.modulate = Color(0.45, 0.62, 0.95, 0.10)
+		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.position = Vector2(60 + i * 300, 40 + (i % 2) * 260)
+		fog_layer.add_child(f)
+		fog_rects.append(f)
+		fog_base.append(f.position)
+	var vig_layer := CanvasLayer.new()
+	vig_layer.layer = 6
+	add_child(vig_layer)
+	var v := TextureRect.new()
+	v.texture = VIGNETTE_TEX
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	v.stretch_mode = TextureRect.STRETCH_SCALE
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vig_layer.add_child(v)
 
 func _build_dialog_ui() -> void:
 	dialog_layer = CanvasLayer.new()
@@ -169,17 +229,25 @@ func _spawn_player() -> void:
 	player.position = Vector2(6 * TILE + 16, 10 * TILE + 16)
 	add_child(player)
 
-func _mushroom_lights() -> void:
+func _ambient_lights() -> void:
+	var map: Array = cur_map()
 	for y in MapData.MH:
 		for x in MapData.MW:
-			if MapData.MAP[y][x] == "m":
-				var l := PointLight2D.new()
-				l.texture = LIGHT_TEX
-				l.color = Color(0.44, 0.89, 0.66)
-				l.energy = 0.75
-				l.texture_scale = 0.4
-				l.position = Vector2(x * TILE + 16, y * TILE + 16)
-				add_child(l)
+			var ch: String = map[y][x]
+			if part == 1 and ch == "m":
+				_add_amb_light(x, y, Color(0.44, 0.89, 0.66), 0.75, 0.4)
+			elif part == 2 and ch == "j":
+				_add_amb_light(x, y, Color(0.55, 0.78, 1.0), 0.85, 0.45)
+
+func _add_amb_light(x: int, y: int, col: Color, energy: float, scale_f: float) -> void:
+	var l := PointLight2D.new()
+	l.texture = LIGHT_TEX
+	l.color = col
+	l.energy = energy
+	l.texture_scale = scale_f
+	l.position = Vector2(x * TILE + 16, y * TILE + 16)
+	add_child(l)
+	lights.append(l)
 
 func _sprite(kind: String, x: int, y: int) -> Node2D:
 	if kind == "":
@@ -193,7 +261,14 @@ func _sprite(kind: String, x: int, y: int) -> Node2D:
 	add_child(s)
 	return s
 
-func _spawn_entities() -> void:
+func _add_ent(kind: String, id: String, tex: String, cx: int, cy: int,
+		dlg: String = "", ename: String = "", loot: String = "") -> Dictionary:
+	var e := {"kind": kind, "id": id, "dlg": dlg, "name": ename, "loot": loot,
+		"key": tex, "node": _sprite(tex, cx, cy)}
+	ents.append(e)
+	return e
+
+func _spawn_entities_p1() -> void:
 	ents = []
 	_add_ent("npc", "fenn", "fenn", 6, 9)
 	_add_ent("npc", "brak", "brak", 7, 6)
@@ -217,21 +292,25 @@ func _spawn_entities() -> void:
 		mb["dir"] = Vector2.ZERO
 	var foes := [["rongelot", 8, 4], ["rongelot", 13, 5], ["spore", 16, 12], ["spore", 14, 9],
 		["mygale", 13, 11], ["mygale", 17, 12], ["rongelot", 25, 4]]
-	for i in foes.size():
-		if not flags.has("foe%d" % i):
-			var f: Array = foes[i]
-			var e := _add_ent("foe", "foe%d" % i, f[0], f[1], f[2], "", GameData.FOES[f[0]]["name"])
-			e["idx"] = i
+	_spawn_foes(foes, "foe")
+
+func _spawn_entities_p2() -> void:
+	_add_ent("sub", "plongeon", "plongeon", 4, 8, "", "Le Plongeon")
+	_add_ent("npc", "thalassa", "thalassa", 24, 8)
+	_add_ent("sign", "carte", "sign", 10, 4, "carte_ciel", "Carte du Ciel")
+	_add_ent("autel", "autel2", "autel", 6, 11, "", "Autel de Flamme")
+	_add_ent("chest", "cp2", "chest", 26, 13, "", "Coffre", "pain2")
+	_spawn_foes([["anguile", 11, 6], ["anguile", 19, 12], ["rodeur", 15, 9], ["rodeur", 9, 10]], "p2foe")
+
+func _spawn_foes(list: Array, prefix: String) -> void:
+	for i in list.size():
+		if not flags.has("%s%d" % [prefix, i]):
+			var f: Array = list[i]
+			var e := _add_ent("foe", "%s%d" % [prefix, i], f[0], f[1], f[2], "", GameData.FOES[f[0]]["name"])
+			e["flag"] = "%s%d" % [prefix, i]
 			e["home"] = e["node"].position
 			e["wander_t"] = randf_range(0.0, 1.5)
 			e["dir"] = Vector2.ZERO
-
-func _add_ent(kind: String, id: String, tex: String, cx: int, cy: int,
-		dlg: String = "", ename: String = "", loot: String = "") -> Dictionary:
-	var e := {"kind": kind, "id": id, "dlg": dlg, "name": ename, "loot": loot,
-		"key": tex, "node": _sprite(tex, cx, cy)}
-	ents.append(e)
-	return e
 
 func _intro() -> void:
 	await say([
@@ -239,6 +318,9 @@ func _intro() -> void:
 		"Toi, Luce, tu refuses de dormir. Devant toi : le village, puis les Docks, puis — on le dit — la surface.",
 		"Première étape : parle à l'Ancien Fenn. Il sait toujours où commencent les histoires."],
 		"Le Creux")
+
+func _intro2() -> void:
+	await say(GameData.DIALOGS["part2_intro"], "L'Abîme Lumineux")
 
 # ---------------------------------------------------------------- dialogues
 func say(lines: Array, who: String = "") -> void:
@@ -324,6 +406,15 @@ func _npc(e: Dictionary) -> void:
 				player.on_pix()
 				_sync_crew()
 				await say(GameData.DIALOGS["pix_join"], "Pix")
+		"thalassa":
+			if crew.has("thalassa"):
+				await say(GameData.DIALOGS["thalassa_again"], "Thalassa")
+			elif not flags.has("thalassa"):
+				flags["thalassa"] = true
+				crew.append("thalassa")
+				player.add_follower("thalassa")
+				_sync_crew()
+				await say(GameData.DIALOGS["thalassa_wake"], "Marée-Basse")
 
 func _boss(e: Dictionary) -> void:
 	if crew.size() < 2:
@@ -335,10 +426,13 @@ func _boss(e: Dictionary) -> void:
 	battle.start_battle(["gardien"])
 
 func _sub(_e: Dictionary) -> void:
-	if not flags.has("boss"):
-		await say(["Le Plongeon attend. Sa lanterne est morte — et entre lui et vous, le Gardien Éteint surveille le quai."], "Le Plongeon")
+	if part == 1:
+		if not flags.has("boss"):
+			await say(["Le Plongeon attend. Sa lanterne est morte — et entre lui et vous, le Gardien Éteint surveille le quai."], "Le Plongeon")
+		else:
+			await say(["Le Plongeon est prêt. Sa lanterne attend ton Souffle de Braise."], "Le Plongeon")
 	else:
-		await say(["Le Plongeon est prêt. Sa lanterne attend ton Souffle de Braise."], "Le Plongeon")
+		await say(GameData.DIALOGS["plongeon2"], "Le Plongeon")
 
 func _open_chest(e: Dictionary) -> void:
 	opened[e["id"]] = true
@@ -355,6 +449,8 @@ func _open_chest(e: Dictionary) -> void:
 			await say(GameData.DIALOGS["pain2"], "Coffre")
 
 func _check_cracked_wall() -> void:
+	if part != 1:
+		return
 	var cell := cell_of(player.position)
 	for off in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		var c: Vector2i = cell + off
@@ -408,16 +504,16 @@ func _wander_foes(delta: float) -> void:
 				_start_foe_battle(e)
 			return
 
+func _start_foe_battle(e: Dictionary) -> void:
+	flags[e["flag"]] = true
+	e["node"].queue_free()
+	battle.start_battle([e["key"]])
+
 func _start_malded(e: Dictionary) -> void:
 	flags["malded"] = true
 	e["node"].queue_free()
 	await say(GameData.DIALOGS["malded"], "MALDUC")
 	battle.start_battle(["malded"])
-
-func _start_foe_battle(e: Dictionary) -> void:
-	flags["foe%d" % e["idx"]] = true
-	e["node"].queue_free()
-	battle.start_battle([e["key"]])
 
 # ---------------------------------------------------------------- combat → monde
 func hero_stats() -> Dictionary:
@@ -448,9 +544,9 @@ func battle_result(result: String, hero_u: Dictionary) -> void:
 	elif result == "lose":
 		toast("L'équipage s'évanouit… et se réveille à l'autel de flamme.")
 		hero_hp = maxi(1, roundi(hero_max_hp * 0.5))
-		player.position = Vector2(4 * TILE + 16, 10 * TILE + 16)
+		player.position = Vector2(4 * TILE + 16, 10 * TILE + 16) if part == 1 else Vector2(6 * TILE + 16, 11 * TILE + 16)
 
-# ---------------------------------------------------------------- fin de partie 1
+# ---------------------------------------------------------------- fin de partie 1 → partie 2
 func end_of_part1() -> void:
 	await say([
 		"… Le Gardien tombe à genoux. Dans sa poitrine éteinte, une voix — minuscule, fatiguée — murmure :",
@@ -498,8 +594,8 @@ func _open_fin() -> void:
 	b1.pressed.connect(_toggle_rewards)
 	h.add_child(b1)
 	var b2 := Button.new()
-	b2.text = "Continuer (Partie 2 bientôt)"
-	b2.custom_minimum_size = Vector2(260, 44)
+	b2.text = "Poursuivre la descente (Partie 2)"
+	b2.custom_minimum_size = Vector2(280, 44)
 	b2.pressed.connect(_close_fin)
 	h.add_child(b2)
 
@@ -507,7 +603,32 @@ func _close_fin() -> void:
 	if fin_layer != null:
 		fin_layer.visible = false
 	ui_busy = false
-	toast("La Partie 2 — sous l'eau — arrive au prochain jalon. Explore le Creux en attendant !")
+	if part == 1 and flags.has("boss"):
+		_switch_to_part2()
+	else:
+		toast("Explore le Creux en attendant la suite !")
+
+func _switch_to_part2() -> void:
+	part = 2
+	for l in lights:
+		if is_instance_valid(l):
+			l.queue_free()
+	lights.clear()
+	for e in ents:
+		if is_instance_valid(e["node"]):
+			e["node"].queue_free()
+	ents.clear()
+	broken.clear()
+	tilemap.queue_free()
+	cm.color = Color(0.10, 0.16, 0.30)
+	for f in fog_rects:
+		f.modulate = Color(0.4, 0.75, 0.9, 0.12)
+	_build_tilemap()
+	_ambient_lights()
+	_spawn_entities_p2()
+	player.position = Vector2(4 * TILE + 16, 10 * TILE + 16)
+	player.trail.clear()
+	await _intro2()
 
 func _toggle_rewards() -> void:
 	if rewards_layer == null:
@@ -568,7 +689,8 @@ func _input(event: InputEvent) -> void:
 		if event.keycode == KEY_R:
 			_toggle_rewards()
 		elif event.keycode == KEY_ESCAPE:
-			_close_fin()
+			if fin_layer != null:
+				fin_layer.visible = false
 			if rewards_layer != null:
 				rewards_layer.visible = false
 
@@ -576,14 +698,16 @@ func _input(event: InputEvent) -> void:
 func is_blocked(cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= MapData.MW or cell.y >= MapData.MH:
 		return true
-	var ch: String = MapData.MAP[cell.y][cell.x]
-	if ch == "#":
-		return true
-	if ch == "w":
-		return not broken.has(cell)
-	if ch == "D":
-		return not pix
-	return ch == "c" or ch == "F"
+	var ch: String = cur_map()[cell.y][cell.x]
+	if part == 1:
+		if ch == "#":
+			return true
+		if ch == "w":
+			return not broken.has(cell)
+		if ch == "D":
+			return not pix
+		return ch == "c" or ch == "F"
+	return ch == "#" or ch == "r" or ch == "c"
 
 func cell_of(pos: Vector2) -> Vector2i:
 	return Vector2i(floori(pos.x / float(TILE)), floori(pos.y / float(TILE)))

@@ -1,4 +1,4 @@
-# 🎮 SOLSTICE — Portage Godot 4 · Jalons 1, 2 & 3
+# 🎮 SOLSTICE — Portage Godot 4 · Jalons 1 à 4
 
 Version du jeu réel dans **Godot 4.3+** (compatible avec toutes les 4.x, dont 4.7), rendu **HD-2D** retenu (style 2) :
 tilemap pixel art + `CanvasModulate` sombre + **glow** (`WorldEnvironment`) + **PointLight2D** (lanterne).
@@ -6,6 +6,8 @@ tilemap pixel art + `CanvasModulate` sombre + **glow** (`WorldEnvironment`) + **
 **Jalon 2** : combat tour par tour complet, recrutement réel de Brak et Pix, dialogues, coffres, rencontres, XP/niveaux.
 **Jalon 3** : boss Gardien Éteint (2 phases), fin de la Partie 1, écran Récompenses, transition annoncée vers la Partie 2.
 **Mini-boss MALDUC** : un canard noir méchant garde la mare du bosquet noir, devant la porte d'ombre — approche-toi pour déclencher le dialogue puis le combat (Coin des Abysses, dégâts ×1,5).
+**Jalon 4 — upgrade visuel HD-2D** : tuiles retravaillées (briques, liserés, cailloux, facettes), **brume dérivante** (3 nappes additives), **vignette** sur les bords, **poussière lumineuse** qui flotte autour de la lanterne, **animation de Luce** (balancement de marche + orientation).
+**Jalon 4 — début de la Partie 2 (L'Abîme Lumineux)** : après le générique de la Partie 1, « Poursuivre la descente » charge la carte sous-marine — sable bleu, ruines noyées, corail, kelp, méduses lumineuses, ambiance bleu profond. **Thalassa** dort dans le sanctuaire à l'est (entrée en (21,8)) : réveille-la avec le Souffle de Braise → elle rejoint l'équipage avec **Marée Inversée** (soigne toute l'équipe). Nouveaux ennemis : **Anguille des Ruines** (Décharge) et **Rôdeur-Corail**. Mystère planté : la **Carte du Ciel** à la lune rayée à l'encre noire.
 
 ---
 
@@ -27,7 +29,7 @@ tilemap pixel art + `CanvasModulate` sombre + **glow** (`WorldEnvironment`) + **
 | **R** | Écran Récompenses (skins + paliers) |
 | **Échap** | Fermer les écrans Fin / Récompenses |
 
-**Le parcours complet est jouable, de A à Z :** Ancien Fenn → coffre du marteau (derrière le mur fissuré, en haut) → Brak rejoint l'équipage → Pix (bosquet noir, au sud) rejoint et élargit la lanterne → la porte d'ombre s'ouvre → Docks à l'est → **boss LE GARDIEN ÉTEINT** (E près de lui avec les 2 compagnons ; il entre en **frénésie** à mi-vie, +4 ATK et nouveau sort « Poing de Cendre ») → dialogue final → **écran de fin de Partie 1** + Skin « Braise » débloqué (R) → transition annoncée vers la Partie 2 (sous l'eau).
+**Le parcours complet est jouable, de A à Z :** Ancien Fenn → coffre du marteau (derrière le mur fissuré, en haut) → Brak rejoint l'équipage → MALDUC et Pix dans le bosquet noir → porte d'ombre → Docks à l'est → **boss LE GARDIEN ÉTEINT** (frénésie à mi-vie) → **écran de fin de Partie 1** + Skin « Braise » (R) → **« Poursuivre la descente » → PARTIE 2 sous l'eau** : explore les ruines, lis la Carte du Ciel (lune rayée), réveille **Thalassa** dans le sanctuaire de Marée-Basse (est) → elle rejoint l'équipage et soigne toute l'équipe en combat.
 
 ## 3. Ce que contiennent les jalons 1 & 2 (périmètre)
 
@@ -55,24 +57,24 @@ tilemap pixel art + `CanvasModulate` sombre + **glow** (`WorldEnvironment`) + **
 godot/
 ├── project.godot          # Godot 4.3, GL Compatibility, 960×544, glow, filtre "nearest" (pixel art net)
 ├── scenes/main.tscn       # Scène racine
-├── scripts/main.gd        # Monde : entités, dialogues, recrutement, rencontres, collisions
+├── scripts/main.gd        # Monde (2 parties) : entités, dialogues, recrutement, brume/vignette
 ├── scripts/battle.gd      # Combat tour par tour (UI + boucle de combat)
 ├── scripts/data.gd        # Héros, compagnons, ennemis, dialogues
-├── scripts/player.gd      # Luce : sprite, lanterne, caméra, mouvement, touche E, suiveurs
-├── scripts/map_data.gd    # Carte 30×17 (généré par tools/make_godot_assets.py)
-└── assets/                # tileset, sprites, light_radial (générés)
+├── scripts/player.gd      # Luce : sprite animé, lanterne, caméra, E, suiveurs, poussière
+├── scripts/map_data.gd    # Carte Partie 1 — 30×17 (généré par tools/make_godot_assets.py)
+├── scripts/map2_data.gd   # Carte Partie 2 — 30×17 sous-marine (généré)
+└── assets/                # tilesets, sprites, lumière, brume, vignette, poussière (générés)
 ```
 
 ## 5. Et après ?
 
-Le **vertical slice Partie 1 est complet** (jalons 1-2-3). Prochaines étapes proposées :
-1. **Upgrade visuel HD-2D** du prototype Godot (tileset détaillé, brume, particules, animations) pour approcher la planche cible
+La **Partie 1 est complète** et la **Partie 2 est ouverte** (exploration + Thalassa). Prochaines étapes proposées :
+1. **Suite de la Partie 2** : le boss **Prêcheur des Abysses** + trouver la Lumière + percer la surface (fin de partie 2 → Partie 3)
 2. **Sauvegarde** dans Godot (l'autel de flamme enregistrera vraiment)
-3. **Début de la Partie 2 — sous l'eau** (nouvelle carte, nouvelle palette, Thalassa)
-4. Passage complet aux **choix narratifs C1-C4** validés en G7
+3. Passage complet aux **choix narratifs C1-C4** validés en G7
 
 ## 6. Si un souci à l'ouverture
 
 - Godot demande « des ressources manquent » → vérifier que le dossier importé est bien `godot/`.
-- Écran noir au lancement → menu Déboguer → « Monotoriser » rien à cocher ; relancer F5.
+- Écran noir au lancement → relancer F5.
 - Tu me décris ce que tu vois (ou capture d'écran), je corrige dans la foulée.

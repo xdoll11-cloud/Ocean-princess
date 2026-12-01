@@ -291,6 +291,12 @@ func battle_loop() -> void:
 						blog("%s ! %s : +%d PV et enflammé (+30%% ATK)." % [s["name"], ally["name"], s["heal"]], THEME_GOOD)
 						_refresh()
 						await _wait(0.45)
+					elif s["type"] == "teamheal":
+						for a in alive(party):
+							a["hp"] = mini(a["max_hp"], a["hp"] + s["heal"])
+						blog("%s ! La marée remonte — toute l'équipe récupère %d PV." % [s["name"], s["heal"]], THEME_GOOD)
+						_refresh()
+						await _wait(0.45)
 					elif s["type"] == "aoe":
 						blog("%s ! L'ensemble du couloir s'effondre sur les ennemis." % s["name"], THEME_GOOD)
 						for f in alive(foes):

@@ -1,5 +1,5 @@
 extends Node2D
-## Luce — déplacement, lanterne, interaction (jalon 2)
+## Luce — déplacement, lanterne, interaction, suiveurs (jalons 2-4)
 
 const TILE := 32
 const SPEED := 150.0
@@ -7,13 +7,15 @@ const LIGHT_TEX := preload("res://assets/light_radial.png")
 
 var main: Node2D
 var light: PointLight2D
+var spr: Sprite2D
 var pix := false
 var e_cd := 0.0
 var trail: Array = []
 var followers: Array = []
+var walk_t := 0.0
 
 func _ready() -> void:
-	var spr := Sprite2D.new()
+	spr = Sprite2D.new()
 	spr.texture = preload("res://assets/luce.png")
 	add_child(spr)
 	light = PointLight2D.new()
@@ -30,6 +32,19 @@ func _ready() -> void:
 	cam.limit_bottom = 544
 	cam.make_current()
 	add_child(cam)
+	var dust := CPUParticles2D.new()
+	dust.texture = preload("res://assets/dust.png")
+	dust.amount = 10
+	dust.lifetime = 2.2
+	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	dust.emission_sphere_radius = 26.0
+	dust.gravity = Vector2(0, -7)
+	dust.initial_velocity_min = 2.0
+	dust.initial_velocity_max = 8.0
+	dust.scale_amount_min = 0.5
+	dust.scale_amount_max = 1.0
+	dust.color = Color(1.0, 0.9, 0.7, 0.55)
+	add_child(dust)
 
 func on_pix() -> void:
 	pix = true
@@ -40,6 +55,7 @@ func add_follower(id: String) -> void:
 	var texs := {
 		"brak": preload("res://assets/brak.png"),
 		"pix": preload("res://assets/pix.png"),
+		"thalassa": preload("res://assets/thalassa.png"),
 	}
 	var s := Sprite2D.new()
 	s.texture = texs[id]
@@ -65,7 +81,12 @@ func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S):
 		dir.y += 1
 	if dir == Vector2.ZERO:
+		spr.position.y = 0.0
 		return
+	walk_t += delta
+	if dir.x != 0:
+		spr.flip_h = dir.x < 0
+	spr.position.y = -1.5 + absf(sin(walk_t * 8.0)) * 2.5
 	var step := dir.normalized() * SPEED * delta
 	_move(step)
 	_follow()
@@ -78,7 +99,7 @@ func _move(step: Vector2) -> void:
 
 func _follow() -> void:
 	trail.append(position)
-	if trail.size() > 48:
+	if trail.size() > 64:
 		trail.pop_front()
 	for i in followers.size():
 		var idx: int = trail.size() - 1 - 12 * (i + 1)

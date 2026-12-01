@@ -262,4 +262,150 @@ d.polygon([(0, 12), (5, 14), (0, 16)], fill=(36, 32, 50))                 # queu
 d.rectangle([10, 20, 13, 23], fill=(242, 158, 60)); d.rectangle([16, 20, 19, 23], fill=(242, 158, 60))
 md.save('godot/assets/malded.png')
 
+# ---------- PARTIE 2 : L'ABÎME LUMINEUX (carte 30x17 sous-marine) ----------
+MW2, MH2 = 30, 17
+MAP2 = [['#'] * MW2 for _ in range(MH2)]
+for y in range(MH2):
+    for x in range(MW2):
+        MAP2[y][x] = '#' if (x < 2 or x > 27 or y < 2 or y > 14) else '.'
+# ruines (solides)
+for p in [(7,4),(8,4),(15,4),(16,4),(7,12),(8,12),(15,12),(16,12),(12,8)]:
+    MAP2[p[1]][p[0]] = 'r'
+# corail (solide)
+for p in [(4,3),(5,3),(25,3),(4,13),(26,12),(11,10),(20,6)]:
+    MAP2[p[1]][p[0]] = 'c'
+# kelp lumineux (marchable)
+for p in [(6,7),(6,9),(12,6),(13,11),(18,7),(19,10),(22,4),(9,13)]:
+    MAP2[p[1]][p[0]] = 'k'
+# méduses (marchable, lumière)
+for p in [(9,5),(17,13),(13,8),(25,5),(21,10)]:
+    MAP2[p[1]][p[0]] = 'j'
+# sanctuaire de Marée-Basse (est) — anneau avec entrée à (21,8)
+for y in range(5,12):
+    for x in range(21,28):
+        MAP2[y][x] = '#'
+MAP2[8][21] = '.'
+MAP2[8][24] = ','
+# sable en damier
+rows2 = []
+for y in range(MH2):
+    r = ''
+    for x in range(MW2):
+        ch = MAP2[y][x]
+        if ch == '.' and (x + y) % 2:
+            ch = ','
+        r += ch
+    rows2.append(r)
+with open('godot/scripts/map2_data.gd', 'w') as f:
+    f.write('class_name MapData2\n\nconst MW := %d\nconst MH := %d\n\n' % (MW2, MH2))
+    f.write("# . sable · , sable(var) · # mur rocheux · r ruine · c corail · k kelp · j m\u00e9duse\nconst MAP := [\n")
+    for r in rows2:
+        f.write('\t"%s",\n' % r)
+    f.write(']\n')
+print('map2_data.gd OK')
+
+# ---------- TILESET 2 (sous-marin, 8 tuiles 32px, 2 rangées) ----------
+img2 = Image.new('RGBA', (T * 8, T * 2), (0, 0, 0, 0))
+d = ImageDraw.Draw(img2)
+def tile2(i, j):
+    return (i * T, j * T, i * T + T - 1, j * T + T - 1)
+# 0-1 sable (bleu sombre + points)
+for i, (base, spot) in enumerate([((24, 34, 52), (34, 46, 66)), ((20, 30, 47), (30, 42, 62))]):
+    rect(*(tile2(i, 0)), base)
+    for k in range(7):
+        x = (i * T + (k * 11) % 27, (k * 9) % 27)
+        rect(x[0], x[1], x[0] + 2, x[1] + 1, spot)
+# 2-3 mur rocheux
+for i in (2, 3):
+    rect(*(tile2(i, 0)), (10, 14, 26))
+    rect(i * T, 0, i * T + T - 1, 5, (26, 34, 54))
+    for k in range(4):
+        rect(i * T + 2 + k * 8, 8 + (k % 2) * 10, i * T + 8 + k * 8, 14 + (k % 2) * 10, (16, 22, 38))
+# 4 kelp lumineux
+rect(*(tile2(4, 0)), (24, 34, 52))
+d.arc([4*T+10, 4, 4*T+22, 26], 60, 250, fill=(84, 210, 190), width=3)
+d.arc([4*T+14, 8, 4*T+24, 28], 200, 320, fill=(120, 240, 214), width=2)
+# 5 méduse
+rect(*(tile2(5, 0)), (24, 34, 52))
+d.ellipse([5*T+10, 6, 5*T+22, 14], fill=(120, 200, 255), outline=(190, 235, 255))
+d.line([(5*T+13, 14), (5*T+12, 24)], fill=(150, 215, 255), width=1)
+d.line([(5*T+17, 14), (5*T+18, 25)], fill=(150, 215, 255), width=1)
+d.line([(5*T+20, 13), (5*T+22, 22)], fill=(150, 215, 255), width=1)
+# 6 ruine (pierre noyée)
+rect(*(tile2(6, 0)), (30, 40, 58))
+rect(6*T+6, 6, 6*T+26, 12, (44, 56, 78))
+rect(6*T+6, 12, 6*T+10, 26, (44, 56, 78))
+rect(6*T+22, 12, 6*T+26, 26, (44, 56, 78))
+# 7 corail
+rect(*(tile2(7, 0)), (20, 30, 47))
+d.polygon([(7*T+16, 6), (7*T+22, 20), (7*T+16, 26), (7*T+10, 20)], fill=(232, 96, 120), outline=(255, 150, 170))
+d.polygon([(7*T+7, 14), (7*T+12, 22), (7*T+7, 26)], fill=(200, 76, 104))
+d.polygon([(7*T+25, 14), (7*T+20, 22), (7*T+25, 26)], fill=(200, 76, 104))
+img2.save('godot/assets/tileset2.png')
+print('tileset2.png OK')
+
+# ---------- SPRITES PARTIE 2 ----------
+# Princesse Thalassa (endormie/réveillée) 24x32
+th, d = new_sprite(24, 32)
+d.rectangle([6, 14, 18, 30], fill=(70, 160, 170), outline=(46, 110, 120))   # robe marée
+d.rectangle([6, 14, 9, 30], fill=(52, 124, 134))
+d.ellipse([6, 2, 18, 14], fill=(226, 238, 236))                             # visage pâle
+d.rectangle([5, 1, 19, 6], fill=(120, 226, 214))                            # chevelure turquoise
+d.rectangle([6, 5, 8, 12], fill=(120, 226, 214)); d.rectangle([16, 5, 18, 12], fill=(120, 226, 214))
+d.ellipse([15, 8, 17, 10], fill=(70, 160, 190))                             # diadème
+d.rectangle([20, 18, 23, 25], fill=(190, 240, 250), outline=(140, 210, 220))  # perle
+th.save('godot/assets/thalassa.png')
+
+# Anguille des Ruines 26x20
+eel, d = new_sprite(26, 20)
+d.arc([0, 4, 26, 28], 200, 330, fill=(60, 130, 140), width=4)
+d.ellipse([18, 4, 25, 11], fill=(74, 150, 160), outline=(40, 90, 100))
+d.rectangle([20, 6, 22, 8], fill=(250, 220, 90))
+d.rectangle([16, 10, 18, 12], fill=(120, 240, 214))                          # décharge
+eel.save('godot/assets/anguile.png')
+
+# Rôdeur-Corail 24x26
+ro, d = new_sprite(24, 26)
+d.ellipse([5, 10, 19, 22], fill=(200, 76, 104), outline=(140, 50, 74))
+d.polygon([(9, 4), (12, 12), (6, 12)], fill=(232, 96, 120))
+d.polygon([(15, 4), (18, 12), (12, 12)], fill=(232, 96, 120))
+d.rectangle([11, 12, 13, 14], fill=(255, 170, 190)); d.rectangle([15, 11, 17, 13], fill=(255, 170, 190))
+d.rectangle([7, 21, 10, 25], fill=(140, 50, 74)); d.rectangle([14, 21, 17, 25], fill=(140, 50, 74))
+ro.save('godot/assets/rodeur.png')
+
+# ---------- EFFETS : brume, vignette, poussière ----------
+# brume douce 256
+F = 256
+fog = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+fpx = fog.load()
+for y in range(F):
+    for x in range(F):
+        r = math.hypot(x - F/2, y - F/2) / (F/2)
+        a = max(0.0, 1.0 - r) ** 2.4
+        fpx[x, y] = (150, 190, 230, int(255 * a * 0.55))
+fog.save('godot/assets/fog.png')
+
+# vignette 512 (bords sombres)
+V = 512
+vin = Image.new('RGBA', (V, V), (0, 0, 0, 0))
+vpx = vin.load()
+for y in range(V):
+    for x in range(V):
+        r = math.hypot(x - V/2, y - V/2) / (V/2)
+        a = 0.0 if r < 0.62 else min(0.55, (r - 0.62) / 0.38) * 0.55
+        vpx[x, y] = (4, 5, 12, int(255 * a))
+vin.save('godot/assets/vignette.png')
+
+# point de poussière lumineuse 4x4
+du = Image.new('RGBA', (4, 4), (0, 0, 0, 0))
+dp = du.load()
+for y in range(4):
+    for x in range(4):
+        rr = math.hypot(x - 1.5, y - 1.5) / 2.1
+        a = max(0.0, 1.0 - rr)
+        dp[x, y] = (255, 240, 200, int(255 * a))
+du.save('godot/assets/dust.png')
+
+print('sprites & effets P2 OK')
+
 print('sprites entités OK')
