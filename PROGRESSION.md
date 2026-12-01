@@ -9,8 +9,9 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Livraison 1 | G3 · Récompenses | `docs/RECOMPENSES.md` + `pdf/SOLSTICE_3_RECOMPENSES.pdf` | ✅ **Validé par l'utilisateur** | idem |
 | Livraison 1 | G4 · Prototype Partie 1 | `index.html` + `game.js` (jouable) | ✅ **Validé par l'utilisateur** | idem — modifiable à tout moment |
 | Livraison 1 | Tests automatiques | syntaxe, collisions, chaînage, sauvegarde | ✅ Passés | — |
-| Livraison 2 | G5 · Direction artistique | `docs/DA.md` + **`boards.html`** (planches visuelles) + PDF | ⏳ En attente de validation | — |
-| Livraison 2 | G6 · Protocole de tests | `docs/TESTS.md` + PDF | ⏳ En attente de validation | — |
+| Livraison 2 | G5 · Direction artistique | `docs/DA.md` + **`boards.html`** (planches visuelles) + PDF | ✅ **Validé par l'utilisateur** | « Ok validé » |
+| Livraison 2 | G6 · Protocole de tests | `docs/TESTS.md` + PDF | ✅ **Validé par l'utilisateur** | idem |
+| Livraison 3 | G7 · Arbres de choix narratifs | `docs/CHOIX.md` + PDF (C1-C4, 3 fins) | ⏳ En attente de validation | — |
 
 ## Décisions en attente de ton retour
 
@@ -20,7 +21,6 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 4. Les **méchants** (Comte Éclipse, Amirale Vex, Prêcheur, Choriste) — niveau « badass » OK ?
 5. Le **prototype Partie 1** — boucle, ton, humour, transition vers la Partie 2 ?
 
-## Prochaines étapes (après validation G5 + G6)
+## Prochaines étapes (après validation G7)
 
-- G7 : arbres de choix narratifs (parties 4-5)
 - G8 : portage Godot (vertical slice Partie 1)
