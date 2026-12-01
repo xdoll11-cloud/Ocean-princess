@@ -32,10 +32,12 @@ func _ready() -> void:
 	visible = false
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	var bg := ColorRect.new()
 	bg.color = THEME_BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
 	turn_label = _make_label("", 15, THEME_GOLD)
 	turn_label.position = Vector2(20, 10)
@@ -45,6 +47,7 @@ func _ready() -> void:
 	foes_box.position = Vector2(20, 44)
 	foes_box.size = Vector2(920, 120)
 	foes_box.add_theme_constant_override("separation", 14)
+	foes_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(foes_box)
 	log_label = _make_label("", 13, Color(0.78, 0.84, 0.98))
 	log_label.position = Vector2(20, 176)
@@ -55,16 +58,19 @@ func _ready() -> void:
 	party_box.position = Vector2(20, 336)
 	party_box.size = Vector2(600, 110)
 	party_box.add_theme_constant_override("separation", 14)
+	party_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(party_box)
 	actions_box = HBoxContainer.new()
 	actions_box.position = Vector2(20, 458)
 	actions_box.size = Vector2(920, 76)
 	actions_box.add_theme_constant_override("separation", 10)
+	actions_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(actions_box)
 	prompts_box = HBoxContainer.new()
 	prompts_box.position = Vector2(20, 458)
 	prompts_box.size = Vector2(920, 76)
 	prompts_box.add_theme_constant_override("separation", 10)
+	prompts_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	root.add_child(prompts_box)
 
 func _make_label(txt: String, size: int, col: Color) -> Label:
