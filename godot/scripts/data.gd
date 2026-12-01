@@ -28,6 +28,8 @@ const FOES := {
 	"rongelot": {"key": "rongelot", "name": "Rongelot", "hp": 24, "atk": 6, "xp": 14},
 	"spore": {"key": "spore", "name": "Crache-Spore", "hp": 30, "atk": 7, "xp": 18},
 	"mygale": {"key": "mygale", "name": "Mygale de Cristal", "hp": 38, "atk": 9, "xp": 26},
+	"malded": {"key": "malded", "name": "MALDUC", "hp": 54, "atk": 10, "xp": 60,
+		"skill": {"name": "Coin des Abysses", "cd": 2, "mult": 1.5, "type": "dmg"}},
 	"gardien": {"key": "gardien", "name": "LE GARDIEN ÉTEINT", "hp": 96, "atk": 11, "xp": 80, "boss": true},
 }
 
@@ -59,15 +61,10 @@ const DIALOGS := {
 		"Un murmure, impossible à situer : « Elle dort encore. »"],
 	"sign1": ["ICI ON NE CREUSE PAS.\nSIGNÉ : CEUX QUI ONT CRÉUSÉ TROP VITE."],
 	"sign2": ["SALLE DES FRESQUES.\nMERCI DE NE PAS RÉVEILLER LES GRAVURES."],
-	"torpille": [
-		"Brrr. Enfin quelqu'un. Tombé dans le courant du Creux il y a trois hivers. Personne ne m'a remarqué — je suis un pingouin DANS UNE CAVERNE, il faut le faire.",
-		"Ce bateau-lanterne ? Il sent la GRANDE EAU. La vraie. Quand tu remonteras, prends-moi : je flotte, je pêche, et je critique les capitaines. Trois talents.",
-		"Ma grand-mère jurait qu'au nord du monde dort un trône de glace… qui CHANTE. Et qu'il répond aux lanternes. … J'y ai jamais cru. Jusqu'à ce que les lanternes s'éteignent."],
-	"coin": [
-		"Coin. Écarte-toi de ma mare. C'est une mare de GUERRE.",
-		"Vingt ans de service. J'ai vu ce monde s'endormir et les lanternes s'éteindre, une à une. Pas de médaille. Du pain moisi.",
-		"Le trou noir au fond de ma mare descend plus bas que le Creux. J'y ai laissé une plume, à l'époque. … Elle n'est jamais remontée.",
-		"Le bateau des gravures ? IL PLONGERA ENCORE, qu'ils disent. Mouais. S'il plonge, j'embarque. Les canards flottent. C'est littéralement notre métier."],
+	"malded": [
+		"Un gloussement sort du noir. Quelque chose se dresse sur la mare — des plumes noires, un œil rouge.",
+		"« COIN. » Il incline la tête, très lentement. La mare bouge derrière lui, comme si elle lui obéissait.",
+		"« COIN. EN. BAS. » — puis il attaque sans prévenir. Les canards ne préviennent jamais."],
 	"hammer": ["BRAISE-MARTEAU, le marteau de Brak. Il est lourd, tiède, et frappé d'un emblème… de soleil ? Personne ne le commente."],
 	"pain": ["Un Pain des Profondeurs. Encore chaud. Étrange, il n'y a pas de fournaise ici."],
 	"pain2": ["Deux Pains des Profondeurs, et une note : « Pour ceux qui montent. »"],

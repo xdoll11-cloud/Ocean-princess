@@ -139,7 +139,7 @@ func _wait(t: float) -> void:
 
 func build_unit(def: Dictionary, is_foe: bool) -> Dictionary:
 	var u := {
-		"name": def["name"], "post": def.get("race", "Ennemi"),
+		"name": def["name"], "post": def.get("race", "Ennemi"), "key": def.get("key", ""),
 		"hp": def["hp"], "max_hp": def["hp"], "atk": def["atk"], "is_foe": is_foe,
 		"skill": def.get("skill"), "skill_cur": 99 if def.has("skill") else 0,
 		"buff_turns": 0, "xp": def.get("xp", 0), "boss": def.get("boss", false),

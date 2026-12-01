@@ -22,8 +22,7 @@ const TEX := {
 	"sign": preload("res://assets/sign.png"),
 	"gardien": preload("res://assets/gardien.png"),
 	"plongeon": preload("res://assets/plongeon.png"),
-	"pingouin": preload("res://assets/pingouin.png"),
-	"canard": preload("res://assets/canard.png"),
+	"malded": preload("res://assets/malded.png"),
 }
 
 var tilemap: TileMapLayer
@@ -211,8 +210,11 @@ func _spawn_entities() -> void:
 	if not flags.has("boss"):
 		_add_ent("boss", "gardien", "gardien", 23, 8, "", "LE GARDIEN ÉTEINT")
 	_add_ent("sub", "plongeon", "plongeon", 23, 11, "", "Le Plongeon")
-	_add_ent("npc", "torpille", "pingouin", 25, 9)
-	_add_ent("npc", "coin", "canard", 15, 8)
+	if not flags.has("malded"):
+		var mb := _add_ent("miniboss", "malded", "malded", 18, 11, "", "MALDUC, le Canard des Profondeurs")
+		mb["home"] = mb["node"].position
+		mb["wander_t"] = randf_range(0.0, 1.5)
+		mb["dir"] = Vector2.ZERO
 	var foes := [["rongelot", 8, 4], ["rongelot", 13, 5], ["spore", 16, 12], ["spore", 14, 9],
 		["mygale", 13, 11], ["mygale", 17, 12], ["rongelot", 25, 4]]
 	for i in foes.size():
@@ -322,10 +324,6 @@ func _npc(e: Dictionary) -> void:
 				player.on_pix()
 				_sync_crew()
 				await say(GameData.DIALOGS["pix_join"], "Pix")
-		"torpille":
-			await say(GameData.DIALOGS["torpille"], "Torpille")
-		"coin":
-			await say(GameData.DIALOGS["coin"], "Capitaine Coin")
 
 func _boss(e: Dictionary) -> void:
 	if crew.size() < 2:
@@ -388,7 +386,7 @@ func toast(t: String) -> void:
 # ---------------------------------------------------------------- rencontres
 func _wander_foes(delta: float) -> void:
 	for e in ents:
-		if e["kind"] != "foe" or not is_instance_valid(e["node"]):
+		if not (e["kind"] == "foe" or e["kind"] == "miniboss") or not is_instance_valid(e["node"]):
 			continue
 		e["wander_t"] -= delta
 		if e["wander_t"] <= 0.0:
@@ -398,13 +396,23 @@ func _wander_foes(delta: float) -> void:
 			else:
 				e["dir"] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)].pick_random()
 		if e["dir"] != Vector2.ZERO:
-			var target: Vector2 = e["node"].position + e["dir"] * 40.0 * delta
+			var speed := 30.0 if e["kind"] == "miniboss" else 40.0
+			var target: Vector2 = e["node"].position + e["dir"] * speed * delta
 			var next_cell := cell_of(target)
 			if not is_blocked(next_cell) and e["home"].distance_to(target) < 96.0:
 				e["node"].position = target
 		if e["node"].position.distance_to(player.position) < 26.0:
-			_start_foe_battle(e)
+			if e["kind"] == "miniboss":
+				_start_malded(e)
+			else:
+				_start_foe_battle(e)
 			return
+
+func _start_malded(e: Dictionary) -> void:
+	flags["malded"] = true
+	e["node"].queue_free()
+	await say(GameData.DIALOGS["malded"], "MALDUC")
+	battle.start_battle(["malded"])
 
 func _start_foe_battle(e: Dictionary) -> void:
 	flags["foe%d" % e["idx"]] = true
@@ -435,6 +443,8 @@ func battle_result(result: String, hero_u: Dictionary) -> void:
 		if battle.foes.any(func(f): return f["boss"]):
 			flags["boss"] = true
 			await end_of_part1()
+		elif battle.foes.any(func(f): return f["key"] == "malded"):
+			toast("MALDUC s'envole dans le noir… en gloussant. La mare est libre.")
 	elif result == "lose":
 		toast("L'équipage s'évanouit… et se réveille à l'autel de flamme.")
 		hero_hp = maxi(1, roundi(hero_max_hp * 0.5))
