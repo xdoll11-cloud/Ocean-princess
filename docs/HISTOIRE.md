@@ -151,6 +151,10 @@ Luce était choisie mille ans avant de naître. (foreshadowing payé à 99 %)
 | 4 | **Eloi** | Gardien de phare aveugle | 3 | Balayage du Fanal (attaque traverse les défenses) | Voit mieux que tout le monde, sauf les murs |
 | 5 | **Au choix** (Chevalier sans Ombre / Plumée Zéphyrine / Horloger des Nuées) | Îles célestes | 4 | Selon le choix | Le choix modifie 2 dialogues de la partie 5 |
 | 6 | **Au choix** (Sélune / Kaël) | Races lunaires | 5 | Selon le choix | Le choix change la fin (2 fins secondaires) |
+| 7 | **Torpille** | Pingouin navigateur | PNJ dès la partie 1 (Docks) · recruté en partie 2 | Plongeon Torpille (dégâts, ignore les défenses) | Critique les capitaines ; son « trône de glace qui chante » (planté P1 → payé P4/P5, le Choriste) |
+| 8 | **Capitaine Coin** | Canard de guerre retraité | PNJ dès la partie 1 (bosquet noir) · pilote du Plongeon en partie 2/3 | Coin Sonique (attaque sonore de zone) | « Mare de guerre » ; sa plume tombée dans le trou noir de la mare n'est jamais remontée (planté P1 → payé P5, centre de la Terre) |
+
+> Note utilisateur (demande validée) : un pingouin et un canard figurent dans le jeu — PNJ dans la Partie 1, compagnons recrutables (et jouables en coop) à partir de la Partie 2.
 
 ### Les princesses
 

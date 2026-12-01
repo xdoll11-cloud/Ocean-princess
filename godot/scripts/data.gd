@@ -59,6 +59,15 @@ const DIALOGS := {
 		"Un murmure, impossible à situer : « Elle dort encore. »"],
 	"sign1": ["ICI ON NE CREUSE PAS.\nSIGNÉ : CEUX QUI ONT CRÉUSÉ TROP VITE."],
 	"sign2": ["SALLE DES FRESQUES.\nMERCI DE NE PAS RÉVEILLER LES GRAVURES."],
+	"torpille": [
+		"Brrr. Enfin quelqu'un. Tombé dans le courant du Creux il y a trois hivers. Personne ne m'a remarqué — je suis un pingouin DANS UNE CAVERNE, il faut le faire.",
+		"Ce bateau-lanterne ? Il sent la GRANDE EAU. La vraie. Quand tu remonteras, prends-moi : je flotte, je pêche, et je critique les capitaines. Trois talents.",
+		"Ma grand-mère jurait qu'au nord du monde dort un trône de glace… qui CHANTE. Et qu'il répond aux lanternes. … J'y ai jamais cru. Jusqu'à ce que les lanternes s'éteignent."],
+	"coin": [
+		"Coin. Écarte-toi de ma mare. C'est une mare de GUERRE.",
+		"Vingt ans de service. J'ai vu ce monde s'endormir et les lanternes s'éteindre, une à une. Pas de médaille. Du pain moisi.",
+		"Le trou noir au fond de ma mare descend plus bas que le Creux. J'y ai laissé une plume, à l'époque. … Elle n'est jamais remontée.",
+		"Le bateau des gravures ? IL PLONGERA ENCORE, qu'ils disent. Mouais. S'il plonge, j'embarque. Les canards flottent. C'est littéralement notre métier."],
 	"hammer": ["BRAISE-MARTEAU, le marteau de Brak. Il est lourd, tiède, et frappé d'un emblème… de soleil ? Personne ne le commente."],
 	"pain": ["Un Pain des Profondeurs. Encore chaud. Étrange, il n'y a pas de fournaise ici."],
 	"pain2": ["Deux Pains des Profondeurs, et une note : « Pour ceux qui montent. »"],

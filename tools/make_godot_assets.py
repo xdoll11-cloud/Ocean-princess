@@ -250,4 +250,26 @@ d.rectangle([11, 4, 12, 6], fill=(60, 56, 70))
 d.line([(2, 22), (6, 26)], fill=(96, 72, 46), width=2)
 p.save('godot/assets/plongeon.png')
 
+# Torpille (pingouin, futur navigateur) 20x28
+pg, d = new_sprite(20, 28)
+d.ellipse([4, 6, 16, 26], fill=(34, 38, 52), outline=(20, 22, 34))       # corps noir
+d.ellipse([6, 12, 14, 25], fill=(232, 236, 244))                          # ventre blanc
+d.ellipse([5, 2, 15, 10], fill=(34, 38, 52))                              # tête
+d.rectangle([7, 5, 9, 7], fill=(240, 248, 252)); d.rectangle([12, 5, 14, 7], fill=(240, 248, 252))
+d.polygon([(10, 7), (10, 10), (14, 8)], fill=(242, 158, 60))              # bec orange
+d.rectangle([6, 16, 8, 17], fill=(180, 190, 210)); d.rectangle([12, 19, 14, 20], fill=(180, 190, 210))
+d.rectangle([6, 26, 9, 28], fill=(242, 158, 60)); d.rectangle([11, 26, 14, 28], fill=(242, 158, 60))
+pg.save('godot/assets/pingouin.png')
+
+# Capitaine Coin (canard de guerre retraité) 24x18
+ck, d = new_sprite(24, 18)
+d.ellipse([4, 6, 18, 15], fill=(122, 84, 46), outline=(84, 56, 30))       # corps
+d.ellipse([14, 1, 22, 8], fill=(122, 84, 46), outline=(84, 56, 30))       # tête
+d.polygon([(20, 3), (24, 4), (20, 6)], fill=(242, 182, 60))               # bec
+d.rectangle([17, 2, 19, 4], fill=(20, 20, 28))
+d.rectangle([13, 0, 21, 2], fill=(70, 60, 90))                            # casquette
+d.rectangle([6, 5, 9, 8], fill=(90, 130, 70))                             # écusson militaire
+d.polygon([(0, 10), (4, 12), (0, 13)], fill=(200, 190, 170))              # queue
+ck.save('godot/assets/canard.png')
+
 print('sprites entités OK')

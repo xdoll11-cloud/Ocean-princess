@@ -22,6 +22,8 @@ const TEX := {
 	"sign": preload("res://assets/sign.png"),
 	"gardien": preload("res://assets/gardien.png"),
 	"plongeon": preload("res://assets/plongeon.png"),
+	"pingouin": preload("res://assets/pingouin.png"),
+	"canard": preload("res://assets/canard.png"),
 }
 
 var tilemap: TileMapLayer
@@ -209,6 +211,8 @@ func _spawn_entities() -> void:
 	if not flags.has("boss"):
 		_add_ent("boss", "gardien", "gardien", 23, 8, "", "LE GARDIEN ÉTEINT")
 	_add_ent("sub", "plongeon", "plongeon", 23, 11, "", "Le Plongeon")
+	_add_ent("npc", "torpille", "pingouin", 25, 9)
+	_add_ent("npc", "coin", "canard", 15, 8)
 	var foes := [["rongelot", 8, 4], ["rongelot", 13, 5], ["spore", 16, 12], ["spore", 14, 9],
 		["mygale", 13, 11], ["mygale", 17, 12], ["rongelot", 25, 4]]
 	for i in foes.size():
@@ -318,6 +322,10 @@ func _npc(e: Dictionary) -> void:
 				player.on_pix()
 				_sync_crew()
 				await say(GameData.DIALOGS["pix_join"], "Pix")
+		"torpille":
+			await say(GameData.DIALOGS["torpille"], "Torpille")
+		"coin":
+			await say(GameData.DIALOGS["coin"], "Capitaine Coin")
 
 func _boss(e: Dictionary) -> void:
 	if crew.size() < 2:

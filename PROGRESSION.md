@@ -15,7 +15,8 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Livraison 4 | G7b · Rendus par moteur | `renders/` (5 images IA) + **`renders.html`** + reco Godot 4 HD-2D | ✅ **Validé par l'utilisateur** | « Le style est bien 2 » → **style 2 HD-2D retenu** |
 | Livraison 5 | G8 · Jalon 1 — Portage Godot 4 | `godot/` (projet Godot 4.3 : tilemap, mouvement, lanterne, glow HD-2D) + **`godot/GODOT.md`** | ✅ **Validé par l'utilisateur** | « Test ok » (Godot 4.7.2) |
 | Livraison 6 | G8 · Jalon 2 — Combat + recrutement | `godot/` : combat tour par tour, Brak & Pix recrutables, dialogues, coffres, XP | ✅ **Validé par l'utilisateur** | « Validé » |
-| Livraison 7 | G8 · Jalon 3 — Boss + fin de Partie 1 | `godot/` : Gardien Éteint (2 phases), écran de fin, Récompenses (R), skin « Braise », transition Partie 2 | ⏳ En attente de validation | — |
+| Livraison 7 | G8 · Jalon 3 — Boss + fin de Partie 1 | `godot/` : Gardien Éteint (2 phases), écran de fin, Récompenses (R), skin « Braise », transition Partie 2 | ✅ **Validé par l'utilisateur** | « Test ok » |
+| Livraison 8 | Note utilisateur : pingouin & canard | **Torpille** (pingouin navigateur, Docks) + **Capitaine Coin** (canard de guerre, bosquet noir) — PNJ Partie 1, recrutés Partie 2 | ⏳ En attente de validation | — |
 
 ## Décisions en attente de ton retour
 
@@ -35,4 +36,5 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 |---|---|---|
 | Jalon 1 | Tilemap + mouvement + collision + lanterne (PointLight2D) + glow HD-2D + mur fissuré cassable | ✅ **Validé** (« Test ok ») |
 | Jalon 2 | Combat tour par tour + recrutement réel Brak & Pix + dialogues + coffres + XP | ✅ **Validé** |
-| Jalon 3 | Boss Gardien Éteint 2 phases + écran de fin + skin « Braise » + transition Partie 2 | ⏳ **Livré, en attente de validation** |
+| Jalon 3 | Boss Gardien Éteint 2 phases + écran de fin + skin « Braise » + transition Partie 2 | ✅ **Validé** (« Test ok ») |
+| Note | Pingouin (Torpille) + canard (Capitaine Coin) ajoutés comme PNJ, futurs compagnons Partie 2 | ⏳ **Livré, en attente de validation** |

@@ -5,6 +5,7 @@ tilemap pixel art + `CanvasModulate` sombre + **glow** (`WorldEnvironment`) + **
 
 **Jalon 2** : combat tour par tour complet, recrutement réel de Brak et Pix, dialogues, coffres, rencontres, XP/niveaux.
 **Jalon 3** : boss Gardien Éteint (2 phases), fin de la Partie 1, écran Récompenses, transition annoncée vers la Partie 2.
+**Note utilisateur** : deux PNJ ajoutés — **Torpille** le pingouin (Docks, près du Plongeon) et **Capitaine Coin** le canard (bosquet noir, sa « mare de guerre ») : humeur + foreshadowing, recrutés en Partie 2 (voir `docs/HISTOIRE.md`).
 
 ---
 
