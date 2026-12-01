@@ -8,11 +8,15 @@ const LIGHT_TEX := preload("res://assets/light_radial.png")
 var main: Node2D
 var light: PointLight2D
 var spr: Sprite2D
+var dust: CPUParticles2D
 var pix := false
 var e_cd := 0.0
 var trail: Array = []
 var followers: Array = []
 var walk_t := 0.0
+var flick_t := 0.0
+var base_energy := 1.15
+var part := 1
 
 func _ready() -> void:
 	spr = Sprite2D.new()
@@ -24,6 +28,10 @@ func _ready() -> void:
 	light.energy = 1.15
 	light.texture_scale = 0.55
 	light.position = Vector2(10, -4)
+	light.shadow_enabled = true
+	light.shadow_filter = PointLight2D.SHADOW_FILTER_PCF13
+	light.shadow_filter_smooth = 2.0
+	light.shadow_color = Color(0.0, 0.0, 0.05, 0.6)
 	add_child(light)
 	var cam := Camera2D.new()
 	cam.limit_left = 0
@@ -32,7 +40,7 @@ func _ready() -> void:
 	cam.limit_bottom = 544
 	cam.make_current()
 	add_child(cam)
-	var dust := CPUParticles2D.new()
+	dust = CPUParticles2D.new()
 	dust.texture = preload("res://assets/dust.png")
 	dust.amount = 10
 	dust.lifetime = 2.2
@@ -45,11 +53,24 @@ func _ready() -> void:
 	dust.scale_amount_max = 1.0
 	dust.color = Color(1.0, 0.9, 0.7, 0.55)
 	add_child(dust)
+	set_part(part)
 
 func on_pix() -> void:
 	pix = true
 	light.texture_scale = 0.95
-	light.energy = 1.3
+	base_energy = 1.3
+
+func set_part(p: int) -> void:
+	part = p
+	if dust == null:
+		return
+	if p == 2:
+		dust.color = Color(0.6, 0.9, 1.0, 0.6)
+		dust.gravity = Vector2(0, -18)
+		dust.direction = Vector2(0, -1)
+		dust.spread = 25.0
+		dust.initial_velocity_min = 6.0
+		dust.initial_velocity_max = 14.0
 
 func add_follower(id: String) -> void:
 	var texs := {
@@ -64,6 +85,8 @@ func add_follower(id: String) -> void:
 	followers.append(s)
 
 func _process(delta: float) -> void:
+	flick_t += delta
+	light.energy = base_energy + 0.05 * sin(flick_t * 9.0) + 0.03 * sin(flick_t * 23.7)
 	e_cd = maxf(0.0, e_cd - delta)
 	if Input.is_key_pressed(KEY_E) and e_cd == 0.0:
 		e_cd = 0.25

@@ -17,7 +17,8 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Livraison 6 | G8 · Jalon 2 — Combat + recrutement | `godot/` : combat tour par tour, Brak & Pix recrutables, dialogues, coffres, XP | ✅ **Validé par l'utilisateur** | « Validé » |
 | Livraison 7 | G8 · Jalon 3 — Boss + fin de Partie 1 | `godot/` : Gardien Éteint (2 phases), écran de fin, Récompenses (R), skin « Braise », transition Partie 2 | ✅ **Validé par l'utilisateur** | « Test ok » |
 | Livraison 8 | Note utilisateur revisitée | Pingouin & canard gentil **retirés** → **MALDUC, le Canard des Profondeurs** : canard méchant, **mini-boss** du bosquet noir (devant la porte d'ombre) | ✅ **Validé** (« Passe à la suite ») |
-| Livraison 9 | G8 · Jalon 4 — Upgrade visuel + début Partie 2 | HD-2D : tuiles détaillées, brume, vignette, poussière, anim. Luce · **Partie 2 L'Abîme Lumineux** : carte sous-marine, Thalassa (recrue), Anguilles & Rôdeurs-Corail, mystère de la lune rayée | ⏳ En attente de validation | — |
+| Livraison 9 | G8 · Jalon 4 — Upgrade visuel + début Partie 2 | HD-2D : tuiles détaillées, brume, vignette, poussière, anim. Luce · **Partie 2 L'Abîme Lumineux** : carte sous-marine, Thalassa (recrue), Anguilles & Rôdeurs-Corail, mystère de la lune rayée | ✅ **Validé par l'utilisateur** | « Valider mais fait un gros upgrade visuelle » |
+| Livraison 10 | G8 · **Gros upgrade visuel HD-2D** | **Ombres portées réelles** (LightOccluder2D sur tous les murs + ombres de la lanterne), flambeau **vacillant**, lumières ambiantes **pulsantes** (champignons, cristaux, fresques, méduses, kelp, corail), **caustiques aquatiques dérivantes + bulles** en Partie 2, **spores flottantes** en Partie 1, tuiles v2 très détaillées (P1 + P2), **contour net sur les 16 sprites**, glow renforcé | ⏳ **En attente de validation** | — |
 
 ## Décisions en attente de ton retour
 
@@ -39,4 +40,5 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Jalon 2 | Combat tour par tour + recrutement réel Brak & Pix + dialogues + coffres + XP | ✅ **Validé** |
 | Jalon 3 | Boss Gardien Éteint 2 phases + écran de fin + skin « Braise » + transition Partie 2 | ✅ **Validé** (« Test ok ») |
 | Mini-boss | MALDUC le canard méchant (bosquet noir, garde la porte d'ombre) | ✅ **Validé** |
-| Jalon 4 | Upgrade visuel HD-2D + début Partie 2 (Thalassa, ruines noyées) | ⏳ **Livré, en attente de validation** |
+| Jalon 4 | Upgrade visuel HD-2D + début Partie 2 (Thalassa, ruines noyées) | ✅ **Validé** (« Valider mais fait un gros upgrade visuelle ») |
+| Upgrade visuel majeur | Ombres portées (occlusion), flambeau vacillant, lumières pulsantes, caustiques + bulles P2, spores P1, tuiles v2, contours sprites | ⏳ **Livré, en attente de validation** |

@@ -35,11 +35,17 @@ const TEX := {
 }
 const FOG_TEX := preload("res://assets/fog.png")
 const VIGNETTE_TEX := preload("res://assets/vignette.png")
+const CAUSTICS_TEX := preload("res://assets/caustics.png")
+const DUST_TEX := preload("res://assets/dust.png")
 
 var tilemap: TileMapLayer
 var player: Node2D
 var cm: CanvasModulate
 var lights: Array = []
+var occluders := {}
+var amb_parts: Array = []
+var caustics: Sprite2D = null
+var fog_layer: CanvasLayer = null
 var broken := {}
 var pix := false
 
@@ -101,6 +107,11 @@ func _process(delta: float) -> void:
 		toast_t -= delta
 		if toast_t <= 0.0:
 			toast_label.visible = false
+	for li in lights:
+		if is_instance_valid(li["node"]):
+			li["node"].energy = li["base"] * (0.86 + 0.14 * sin(world_t * 1.7 + li["phase"]))
+	if caustics != null and caustics.visible:
+		caustics.region_rect = Rect2(caustics.region_rect.position + Vector2(12.0, 4.0) * delta, Vector2(960, 544))
 	if not ui_busy and not dialog_open:
 		_wander_foes(delta)
 
@@ -131,6 +142,7 @@ func _build_tilemap() -> void:
 				coords = Vector2i(3, 0)
 			tilemap.set_cell(Vector2i(x, y), 0, coords)
 	add_child(tilemap)
+	_add_occluders()
 
 func _build_atmosphere() -> void:
 	cm = CanvasModulate.new()
@@ -139,7 +151,7 @@ func _build_atmosphere() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CANVAS
 	env.glow_enabled = true
-	env.glow_intensity = 0.9
+	env.glow_intensity = 1.0
 	env.glow_bloom = 0.05
 	env.glow_hdr_threshold = 0.9
 	var we := WorldEnvironment.new()
@@ -147,7 +159,7 @@ func _build_atmosphere() -> void:
 	add_child(we)
 
 func _build_overlays() -> void:
-	var fog_layer := CanvasLayer.new()
+	fog_layer = CanvasLayer.new()
 	fog_layer.layer = 5
 	add_child(fog_layer)
 	var fog_mat := CanvasItemMaterial.new()
@@ -166,6 +178,16 @@ func _build_overlays() -> void:
 		fog_layer.add_child(f)
 		fog_rects.append(f)
 		fog_base.append(f.position)
+	caustics = Sprite2D.new()
+	caustics.texture = CAUSTICS_TEX
+	caustics.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	caustics.region_enabled = true
+	caustics.region_rect = Rect2(0, 0, 960, 544)
+	caustics.centered = false
+	caustics.material = fog_mat
+	caustics.modulate = Color(0.4, 0.8, 1.0, 0.08)
+	caustics.visible = false
+	fog_layer.add_child(caustics)
 	var vig_layer := CanvasLayer.new()
 	vig_layer.layer = 6
 	add_child(vig_layer)
@@ -227,6 +249,7 @@ func _spawn_player() -> void:
 	player = preload("res://scripts/player.gd").new()
 	player.main = self
 	player.position = Vector2(6 * TILE + 16, 10 * TILE + 16)
+	player.set_part(part)
 	add_child(player)
 
 func _ambient_lights() -> void:
@@ -236,8 +259,17 @@ func _ambient_lights() -> void:
 			var ch: String = map[y][x]
 			if part == 1 and ch == "m":
 				_add_amb_light(x, y, Color(0.44, 0.89, 0.66), 0.75, 0.4)
+			elif part == 1 and ch == "c":
+				_add_amb_light(x, y, Color(1.0, 0.65, 0.3), 0.5, 0.35)
+			elif part == 1 and ch == "F":
+				_add_amb_light(x, y, Color(1.0, 0.8, 0.45), 0.45, 0.4)
 			elif part == 2 and ch == "j":
 				_add_amb_light(x, y, Color(0.55, 0.78, 1.0), 0.85, 0.45)
+			elif part == 2 and ch == "k":
+				_add_amb_light(x, y, Color(0.4, 0.9, 0.65), 0.5, 0.4)
+			elif part == 2 and ch == "c":
+				_add_amb_light(x, y, Color(1.0, 0.6, 0.75), 0.4, 0.35)
+	_add_amb_particles()
 
 func _add_amb_light(x: int, y: int, col: Color, energy: float, scale_f: float) -> void:
 	var l := PointLight2D.new()
@@ -247,7 +279,54 @@ func _add_amb_light(x: int, y: int, col: Color, energy: float, scale_f: float) -
 	l.texture_scale = scale_f
 	l.position = Vector2(x * TILE + 16, y * TILE + 16)
 	add_child(l)
-	lights.append(l)
+	lights.append({"node": l, "base": energy, "phase": randf() * TAU})
+
+func _add_occluders() -> void:
+	for k in occluders:
+		if is_instance_valid(occluders[k]):
+			occluders[k].queue_free()
+	occluders.clear()
+	var map: Array = cur_map()
+	var h := TILE / 2.0
+	for y in MapData.MH:
+		for x in MapData.MW:
+			var ch: String = map[y][x]
+			var solid: bool = (part == 1 and (ch == "#" or ch == "c" or ch == "F" or ch == "w" or ch == "D")) \
+				or (part == 2 and (ch == "#" or ch == "r" or ch == "c"))
+			if not solid:
+				continue
+			var occ := LightOccluder2D.new()
+			var poly := OccluderPolygon2D.new()
+			poly.polygon = PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
+			occ.occluder = poly
+			occ.position = Vector2(x * TILE + 16, y * TILE + 16)
+			add_child(occ)
+			occluders[Vector2i(x, y)] = occ
+
+func _add_amb_particles() -> void:
+	for p in amb_parts:
+		if is_instance_valid(p):
+			p.queue_free()
+	amb_parts.clear()
+	var parts := CPUParticles2D.new()
+	parts.texture = DUST_TEX
+	parts.amount = 26 if part == 1 else 30
+	parts.lifetime = 6.0 if part == 1 else 4.0
+	parts.preprocess = 3.0
+	parts.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	parts.emission_rect_extents = Vector2(480, 272)
+	parts.position = Vector2(480, 272)
+	parts.gravity = Vector2(0, -3) if part == 1 else Vector2(0, -22)
+	parts.initial_velocity_min = 2.0
+	parts.initial_velocity_max = 8.0
+	parts.scale_amount_min = 0.4
+	parts.scale_amount_max = 1.0
+	parts.color = Color(0.6, 0.95, 1.0, 0.5) if part == 1 else Color(0.75, 0.9, 1.0, 0.55)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	parts.material = mat
+	add_child(parts)
+	amb_parts.append(parts)
 
 func _sprite(kind: String, x: int, y: int) -> Node2D:
 	if kind == "":
@@ -610,9 +689,9 @@ func _close_fin() -> void:
 
 func _switch_to_part2() -> void:
 	part = 2
-	for l in lights:
-		if is_instance_valid(l):
-			l.queue_free()
+	for li in lights:
+		if is_instance_valid(li["node"]):
+			li["node"].queue_free()
 	lights.clear()
 	for e in ents:
 		if is_instance_valid(e["node"]):
@@ -626,8 +705,11 @@ func _switch_to_part2() -> void:
 	_build_tilemap()
 	_ambient_lights()
 	_spawn_entities_p2()
+	if caustics != null:
+		caustics.visible = true
 	player.position = Vector2(4 * TILE + 16, 10 * TILE + 16)
 	player.trail.clear()
+	player.set_part(2)
 	await _intro2()
 
 func _toggle_rewards() -> void:
@@ -715,8 +797,17 @@ func cell_of(pos: Vector2) -> Vector2i:
 func break_wall(cell: Vector2i) -> void:
 	broken[cell] = true
 	tilemap.set_cell(cell, 0, ATLAS["."])
+	if occluders.has(cell) and is_instance_valid(occluders[cell]):
+		occluders[cell].queue_free()
+	occluders.erase(cell)
 
 func set_pix(on: bool) -> void:
 	pix = on
 	if on and is_instance_valid(player):
 		player.on_pix()
+	if on:
+		var map: Array = cur_map()
+		for cell: Vector2i in occluders.keys():
+			if map[cell.y][cell.x] == "D" and is_instance_valid(occluders[cell]):
+				occluders[cell].queue_free()
+				occluders.erase(cell)

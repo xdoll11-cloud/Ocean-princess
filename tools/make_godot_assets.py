@@ -61,66 +61,121 @@ with open('godot/scripts/map_data.gd','w') as f:
     f.write(']\n')
 print('map_data.gd OK')
 
-# ---------- TILESET (8 tuiles de 32px, 2 rangées) ----------
+# ---------- TILESET (8 tuiles de 32px, 2 rangées) — v2 détaillé HD-2D ----------
 T=32
 img=Image.new('RGBA',(T*8,T*2),(0,0,0,0))
 d=ImageDraw.Draw(img)
 def rect(x0,y0,x1,y1,c): d.rectangle([x0,y0,x1,y1],fill=c)
 def tile(i,j):
     return (i*T, j*T, i*T+T-1, j*T+T-1)
-# 0 sol / 1 sol variante
-for i,(base,spot) in enumerate([((42,33,55),(52,42,68)),((37,29,49),(47,38,62))]):
+def tile2(i,j):
+    return (i*T, j*T, i*T+T-1, j*T+T-1)
+# 0 sol / 1 sol variante — pierre avec cailloux, fissures, AO sur les bords
+for i,(base,spot,ao) in enumerate([((44,35,58),(58,47,74),(33,26,44)),((39,31,52),(53,43,68),(29,23,40))]):
     rect(*(tile(i,0)),base)
     for k in range(6):
         x=(i*T+ (k*13)%28, (k*7)%28)
         rect(x[0],x[1],x[0]+2,x[1]+1,spot)
-# 2 mur + 3 mur variante (haut clair)
+    for k in range(3):
+        x=i*T+3+(k*11)%24; y=3+(k*17)%25
+        rect(x,y,x+2,y+2,ao)
+        rect(x+1,y+1,x+2,y+2,(66,54,86))
+    if i==0:
+        d.line([(i*T+6,19),(i*T+11,23),(i*T+14,29)],fill=(30,24,42),width=1)
+    else:
+        d.line([(i*T+21,3),(i*T+25,9),(i*T+23,14)],fill=(28,22,40),width=1)
+    rect(i*T,0,i*T+T-1,1,ao); rect(i*T,0,i*T,1,ao)
+    rect(i*T,T-1,i*T+T-1,T-1,(26,20,38))
+# 2 mur + 3 mur variante — blocs de pierre, face sup éclairée, joints, AO bas
 for i in (2,3):
-    rect(*(tile(i,0)),(23,18,38))
-    rect(i*T,0,i*T+T-1,5,(58,47,82))
+    rect(*(tile(i,0)),(24,19,40))
+    rect(i*T,0,i*T+T-1,6,(64,52,92))
+    rect(i*T,6,i*T+T-1,7,(40,32,58))
     for k in range(4):
-        rect(i*T+3+k*8,8+(k%2)*10,i*T+7+k*8,14+(k%2)*10,(30,24,46))
-# 4 champignon (sol + champignon lumineux)
+        bx=i*T+2+(k*9)%12; by=9+(k%2)*11
+        rect(bx,by,bx+8,by+8,(34,27,52))
+        rect(bx,by,bx,by+8,(16,12,28))
+        rect(bx,by,bx+8,by,(48,39,68))
+    rect(i*T,28,i*T+T-1,31,(15,12,26))
+    if i==3:
+        d.line([(i*T+8,20),(i*T+18,26)],fill=(15,12,26),width=1)
+# 4 champignon lumineux — chapeau avec halos et tiges d'ombre
 rect(*(tile(4,0)),(42,33,55))
-rect(4*T+13,18,4*T+19,26,(201,245,221))
+d.ellipse([4*T+4,4,4*T+28,20],fill=(30,58,46),outline=None)      # halo sombre
 d.ellipse([4*T+6,6,4*T+26,18],fill=(111,227,168),outline=(201,245,221))
-rect(4*T+14,9,4*T+18,13,(230,255,240))
-# 5 cristal ambre
+d.ellipse([4*T+9,8,4*T+17,13],fill=(160,240,196))
+rect(4*T+14,9,4*T+18,13,(235,255,242))
+for k,(sx,sy) in enumerate([(4*T+9,12),(4*T+20,9),(4*T+18,14)]):
+    rect(sx,sy,sx+2,sy+2,(201,245,221))
+rect(4*T+13,18,4*T+19,27,(214,196,226))
+rect(4*T+13,18,4*T+15,27,(160,140,180))
+rect(4*T+12,26,4*T+20,28,(30,24,44))
+# 5 cristal ambre — facettes + éclat + petits éclats
 rect(*(tile(5,0)),(37,29,49))
-d.polygon([(5*T+16,4),(5*T+25,26),(5*T+7,26)],fill=(242,140,90),outline=(255,200,150))
-# 6 fresque
+d.polygon([(5*T+16,3),(5*T+26,26),(5*T+6,26)],fill=(242,140,90),outline=(255,210,160))
+d.polygon([(5*T+16,3),(5*T+16,26),(5*T+6,26)],fill=(214,110,70))
+d.polygon([(5*T+16,3),(5*T+22,14),(5*T+16,20)],fill=(255,196,140))
+d.line([(5*T+16,5),(5*T+16,24)],fill=(255,230,190),width=1)
+d.polygon([(5*T+6,20),(5*T+10,26),(5*T+4,26)],fill=(200,110,74))
+d.polygon([(5*T+26,18),(5*T+29,26),(5*T+23,26)],fill=(200,110,74))
+# 6 fresque — cadre doré, deux étoiles (foreshadowing), banderole
 rect(*(tile(6,0)),(201,168,106))
-rect(6*T+8,8,6*T+24,24,(42,33,55))
-rect(6*T+12,12,6*T+20,20,(201,168,106))
-# 7 sol noir
+rect(6*T+2,2,6*T+29,29,(160,126,70))
+rect(6*T+4,4,6*T+27,27,(201,168,106))
+rect(6*T+7,7,6*T+25,25,(42,33,55))
+for (sx,sy) in [(6*T+11,11),(6*T+21,11)]:
+    d.line([(sx-3,sy),(sx+3,sy)],fill=(242,214,130),width=1)
+    d.line([(sx,sy-3),(sx,sy+3)],fill=(242,214,130),width=1)
+    d.line([(sx-2,sy-2),(sx+2,sy+2)],fill=(242,214,130),width=1)
+    d.line([(sx-2,sy+2),(sx+2,sy-2)],fill=(242,214,130),width=1)
+d.line([(6*T+11,19),(6*T+21,19)],fill=(30,24,40),width=2)
+# 7 sol noir — avec points éteints
 rect(*(tile(7,0)),(18,14,28))
+for k in range(4):
+    x=7*T+(k*9)%26; y=(k*11)%27
+    rect(x,y,x+1,y+1,(28,22,42))
 # rangée 2 : 0 porte d'ombre · 1 mur fissuré · 2 ponton · 3 noir variante
 x0=0*T; rect(*(tile(0,1)),(42,33,55))
-rect(x0+6,0,x0+26,31,(143,111,232))
+d.pieslice([x0+4,-6,x0+28,22],180,360,fill=(120,92,214))
+rect(x0+6,8,x0+26,31,(143,111,232))
+rect(x0+10,10,x0+22,29,(96,72,190))
 rect(x0+9,12,x0+23,15,(255,255,255))
-x0=1*T; rect(*(tile(1,1)),(74,58,102))
-d.line([(x0+5,4),(x0+16,16),(x0+10,28)],fill=(88,71,116),width=2)
-d.line([(x0+16,16),(x0+26,10)],fill=(88,71,116),width=2)
+rect(x0+6,29,x0+26,31,(70,52,150))
+x0=1*T; rect(*(tile(1,1)),(24,19,40))
+rect(x0,0,x0+T-1,6,(64,52,92))
+d.line([(x0+5,6),(x0+16,18),(x0+10,28)],fill=(120,100,150),width=2)
+d.line([(x0+16,18),(x0+26,12)],fill=(120,100,150),width=2)
+d.line([(x0+10,4),(x0+20,24)],fill=(70,56,96),width=1)
 x0=2*T; rect(*(tile(2,1)),(90,70,48))
 for k in range(4): rect(x0+2+k*8,4,x0+8+k*8,12,(122,95,64))
 for k in range(4): rect(x0+2+k*8,16,x0+8+k*8,24,(122,95,64))
+for k in range(4): rect(x0+3+k*8,5,x0+3+k*8,11,(104,80,52))
+for k in range(4): rect(x0+3+k*8,17,x0+3+k*8,23,(104,80,52))
+for k in range(2): rect(x0+5+k*16,8,x0+6+k*16,9,(60,46,30))
 x0=3*T; rect(*(tile(3,1)),(18,14,28))
+for k in range(3):
+    x=x0+(k*13)%26; y=(k*15)%27
+    rect(x,y,x+1,y+1,(28,22,42))
 img.save('godot/assets/tileset.png')
-print('tileset.png OK')
+print('tileset.png OK (v2 détaillé)')
 
-# ---------- LUCE (24x32) ----------
+# ---------- LUCE (24x32) — manteau ombré, lanterne brillante ----------
 luce=Image.new('RGBA',(24,32),(0,0,0,0))
 d=ImageDraw.Draw(luce)
 d.rectangle([5,12,18,29],fill=(201,162,39))          # manteau
 d.rectangle([5,12,8,29],fill=(160,126,28))
+d.rectangle([15,12,18,29],fill=(224,186,52))         # lumière côté lanterne
+d.rectangle([5,27,18,29],fill=(140,110,24))          # ombre basse
 d.ellipse([5,2,18,15],fill=(232,185,140))            # visage
 d.arc([5,-2,18,13],180,360,fill=(242,237,226))       # capuche/bandana
 d.rectangle([7,0,16,4],fill=(42,47,58))
 d.rectangle([15,13,17,15],fill=(242,140,51))         # cicatrice orange
 d.rectangle([19,20,23,26],fill=(242,182,60))         # lanterne
+d.rectangle([19,20,23,21],fill=(160,126,28))
 d.rectangle([20,22,22,24],fill=(255,248,200))
+d.rectangle([19,26,23,27],fill=(160,126,28))
 luce.save('godot/assets/luce.png')
-print('luce.png OK')
+print('luce.png OK (v2)')
 
 # ---------- texture de lumière radiale 512 ----------
 L=512
@@ -304,45 +359,72 @@ with open('godot/scripts/map2_data.gd', 'w') as f:
     f.write(']\n')
 print('map2_data.gd OK')
 
-# ---------- TILESET 2 (sous-marin, 8 tuiles 32px, 2 rangées) ----------
+# ---------- TILESET 2 (sous-marin v2 détaillé, 8 tuiles 32px, 2 rangées) ----------
 img2 = Image.new('RGBA', (T * 8, T * 2), (0, 0, 0, 0))
 d = ImageDraw.Draw(img2)
-def tile2(i, j):
-    return (i * T, j * T, i * T + T - 1, j * T + T - 1)
-# 0-1 sable (bleu sombre + points)
-for i, (base, spot) in enumerate([((24, 34, 52), (34, 46, 66)), ((20, 30, 47), (30, 42, 62))]):
+# 0-1 sable avec rides
+for i, (base, spot, ao) in enumerate([((26, 36, 56), (36, 48, 70), (18, 26, 42)),
+                                       ((22, 32, 50), (32, 44, 64), (16, 23, 38))]):
     rect(*(tile2(i, 0)), base)
-    for k in range(7):
+    for k in range(5):
         x = (i * T + (k * 11) % 27, (k * 9) % 27)
         rect(x[0], x[1], x[0] + 2, x[1] + 1, spot)
-# 2-3 mur rocheux
+    for k in range(2):
+        y = 8 + k * 13
+        d.arc([i*T - 6, y, i*T + 16, y + 8], 200, 340, fill=(40, 54, 78), width=1)
+        d.arc([i*T + 14, y + 5, i*T + 36, y + 13], 200, 340, fill=(40, 54, 78), width=1)
+    rect(i*T, 0, i*T + T - 1, 1, ao)
+    rect(i*T, T-1, i*T + T - 1, T-1, (14, 19, 32))
+# 2-3 mur rocheux — blocs, face éclairée cyan, algues
 for i in (2, 3):
     rect(*(tile2(i, 0)), (10, 14, 26))
-    rect(i * T, 0, i * T + T - 1, 5, (26, 34, 54))
+    rect(i * T, 0, i * T + T - 1, 6, (34, 48, 72))
+    rect(i * T, 6, i * T + T - 1, 7, (20, 28, 46))
     for k in range(4):
-        rect(i * T + 2 + k * 8, 8 + (k % 2) * 10, i * T + 8 + k * 8, 14 + (k % 2) * 10, (16, 22, 38))
-# 4 kelp lumineux
-rect(*(tile2(4, 0)), (24, 34, 52))
-d.arc([4*T+10, 4, 4*T+22, 26], 60, 250, fill=(84, 210, 190), width=3)
-d.arc([4*T+14, 8, 4*T+24, 28], 200, 320, fill=(120, 240, 214), width=2)
-# 5 méduse
-rect(*(tile2(5, 0)), (24, 34, 52))
+        bx = i * T + 2 + (k * 9) % 12; by = 9 + (k % 2) * 11
+        rect(bx, by, bx + 8, by + 8, (15, 21, 38))
+        rect(bx, by, bx, by + 8, (7, 10, 20))
+        rect(bx, by, bx + 8, by, (24, 34, 54))
+    for k in range(2):
+        x = i * T + 4 + k * 14; y = 12 + (k % 2) * 10
+        rect(x, y, x + 2, y + 1, (40, 90, 80))
+    rect(i * T, 28, i * T + T - 1, 31, (6, 9, 17))
+# 4 kelp — 3 rubans avec feuilles et pointes claires
+rect(*(tile2(4, 0)), (26, 36, 56))
+d.arc([4*T+6, 2, 4*T+16, 30], 70, 240, fill=(64, 190, 172), width=2)
+d.arc([4*T+14, 6, 4*T+24, 32], 90, 260, fill=(84, 210, 190), width=2)
+d.arc([4*T+10, 0, 4*T+20, 26], 110, 280, fill=(120, 240, 214), width=2)
+for k, (lx, ly) in enumerate([(4*T+7, 8), (4*T+20, 12), (4*T+11, 20)]):
+    d.polygon([(lx, ly), (lx + 5, ly + 2), (lx, ly + 4)], fill=(64, 190, 172))
+rect(4*T+17, 3, 4*T+18, 5, (190, 255, 240))
+# 5 méduse — dôme lumineux + tentacules
+rect(*(tile2(5, 0)), (26, 36, 56))
+d.ellipse([5*T+8, 4, 5*T+24, 16], fill=(60, 90, 150))
 d.ellipse([5*T+10, 6, 5*T+22, 14], fill=(120, 200, 255), outline=(190, 235, 255))
-d.line([(5*T+13, 14), (5*T+12, 24)], fill=(150, 215, 255), width=1)
-d.line([(5*T+17, 14), (5*T+18, 25)], fill=(150, 215, 255), width=1)
-d.line([(5*T+20, 13), (5*T+22, 22)], fill=(150, 215, 255), width=1)
-# 6 ruine (pierre noyée)
+d.ellipse([5*T+12, 7, 5*T+17, 10], fill=(220, 245, 255))
+d.line([(5*T+13, 15), (5*T+11, 27)], fill=(150, 215, 255), width=1)
+d.line([(5*T+17, 15), (5*T+18, 28)], fill=(150, 215, 255), width=1)
+d.line([(5*T+20, 14), (5*T+23, 24)], fill=(150, 215, 255), width=1)
+d.line([(5*T+11, 14), (5*T+9, 23)], fill=(150, 215, 255), width=1)
+# 6 ruine — bloc gravé au glyphe
 rect(*(tile2(6, 0)), (30, 40, 58))
 rect(6*T+6, 6, 6*T+26, 12, (44, 56, 78))
 rect(6*T+6, 12, 6*T+10, 26, (44, 56, 78))
 rect(6*T+22, 12, 6*T+26, 26, (44, 56, 78))
-# 7 corail
+rect(6*T+12, 13, 6*T+20, 24, (24, 32, 50))
+d.ellipse([6*T+13, 15, 6*T+19, 21], outline=(70, 100, 130), width=1)
+d.line([(6*T+16, 15), (6*T+16, 21)], fill=(70, 100, 130), width=1)
+rect(6*T+8, 24, 6*T+10, 26, (40, 90, 80))
+# 7 corail — branches + polypes lumineux
 rect(*(tile2(7, 0)), (20, 30, 47))
-d.polygon([(7*T+16, 6), (7*T+22, 20), (7*T+16, 26), (7*T+10, 20)], fill=(232, 96, 120), outline=(255, 150, 170))
-d.polygon([(7*T+7, 14), (7*T+12, 22), (7*T+7, 26)], fill=(200, 76, 104))
-d.polygon([(7*T+25, 14), (7*T+20, 22), (7*T+25, 26)], fill=(200, 76, 104))
+d.polygon([(7*T+16, 4), (7*T+22, 20), (7*T+16, 26), (7*T+10, 20)], fill=(232, 96, 120), outline=(255, 150, 170))
+d.polygon([(7*T+16, 4), (7*T+16, 26), (7*T+10, 20)], fill=(200, 76, 104))
+d.polygon([(7*T+7, 12), (7*T+12, 22), (7*T+6, 26)], fill=(214, 84, 112))
+d.polygon([(7*T+25, 12), (7*T+20, 22), (7*T+26, 26)], fill=(214, 84, 112))
+for k, (px, py) in enumerate([(7*T+16, 6), (7*T+11, 16), (7*T+20, 14)]):
+    rect(px, py, px + 2, py + 2, (255, 190, 205))
 img2.save('godot/assets/tileset2.png')
-print('tileset2.png OK')
+print('tileset2.png OK (v2 détaillé)')
 
 # ---------- SPRITES PARTIE 2 ----------
 # Princesse Thalassa (endormie/réveillée) 24x32
@@ -407,5 +489,41 @@ for y in range(4):
 du.save('godot/assets/dust.png')
 
 print('sprites & effets P2 OK')
+
+# ---------- CONTOURS (outline pixel) sur tous les sprites ----------
+SPRITES = ['luce', 'fenn', 'brak', 'pix', 'rongelot', 'spore', 'mygale', 'chest',
+           'autel', 'sign', 'gardien', 'plongeon', 'malded', 'thalassa', 'anguile', 'rodeur']
+def outlineify(path, col=(14, 12, 24)):
+    im = Image.open(path).convert('RGBA')
+    w, h = im.size
+    ip = im.load()
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    op = out.load()
+    for y in range(h):
+        for x in range(w):
+            if ip[x, y][3] > 0:
+                op[x, y] = ip[x, y]
+            else:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and ip[nx, ny][3] > 40:
+                        op[x, y] = col + (255,)
+                        break
+    out.save(path)
+for s in SPRITES:
+    outlineify('godot/assets/%s.png' % s)
+print('contours sprites OK')
+
+# ---------- CAUSTIQUES AQUATIQUES (Partie 2) ----------
+C = 256
+cau = Image.new('RGBA', (C, C), (0, 0, 0, 0))
+cd = ImageDraw.Draw(cau)
+for k in range(14):
+    x0 = (k * 61) % C - 30
+    y0 = (k * 97) % C - 20
+    cd.arc([x0, y0, x0 + 60 + (k * 13) % 60, y0 + 24 + (k * 7) % 40],
+           0, 360, fill=(200, 235, 255, 46), width=2)
+cau.save('godot/assets/caustics.png')
+print('caustics.png OK')
 
 print('sprites entités OK')
