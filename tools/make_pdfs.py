@@ -64,8 +64,10 @@ def md2pdf(src, dst, title):
     print('PDF OK ->', dst)
 
 os.makedirs('pdf', exist_ok=True)
-jobs=[('docs/HISTOIRE.md','pdf/SOLSTICE_1_HISTOIRE.pdf','SOLSTICE - BIBLE NARRATIVE (v1.0 - a valider)'),
-      ('docs/GDD.md','pdf/SOLSTICE_2_GDD.pdf','SOLSTICE - GAME DESIGN DOCUMENT (v1.0 - a valider)'),
-      ('docs/RECOMPENSES.md','pdf/SOLSTICE_3_RECOMPENSES.pdf','SOLSTICE - SYSTEME DE RECOMPENSES (v1.0 - a valider)'),
+jobs=[('docs/HISTOIRE.md','pdf/SOLSTICE_1_HISTOIRE.pdf','SOLSTICE - BIBLE NARRATIVE (v1.0 - valide)'),
+      ('docs/GDD.md','pdf/SOLSTICE_2_GDD.pdf','SOLSTICE - GAME DESIGN DOCUMENT (v1.0 - valide)'),
+      ('docs/RECOMPENSES.md','pdf/SOLSTICE_3_RECOMPENSES.pdf','SOLSTICE - SYSTEME DE RECOMPENSES (v1.0 - valide)'),
+      ('docs/DA.md','pdf/SOLSTICE_5_DIRECTION_ARTISTIQUE.pdf','SOLSTICE - DIRECTION ARTISTIQUE (v1.0 - a valider)'),
+      ('docs/TESTS.md','pdf/SOLSTICE_6_PROTOCOLE_DE_TESTS.pdf','SOLSTICE - PROTOCOLE DE TESTS (v1.0 - a valider)'),
       ('docs/ROADMAP.md','pdf/SOLSTICE_4_ROADMAP_VALIDATION.pdf','SOLSTICE - ROADMAP DE DEVELOPPEMENT ET VALIDATION (v1.0)')]
 for s,d,t in jobs: md2pdf(s,d,t)
