@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "",
+	"Category": "Demo",
+	"Description": "SOLSTICE \u2014 Les Cinq Profondeurs : d\u00e9mo technique HD-2D (pixel art dans un monde 3D, Lumen, brume volum\u00e9trique). Ouvrir avec Unreal Engine 5.x.",
+	"Modules": [],
+	"Plugins": [
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		}
+	]
+}
