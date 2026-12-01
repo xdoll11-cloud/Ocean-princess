@@ -11,7 +11,8 @@ Journal d'avancement et des validations. **Rien n'avance sans validation explici
 | Livraison 1 | Tests automatiques | syntaxe, collisions, chaînage, sauvegarde | ✅ Passés | — |
 | Livraison 2 | G5 · Direction artistique | `docs/DA.md` + **`boards.html`** (planches visuelles) + PDF | ✅ **Validé par l'utilisateur** | « Ok validé » |
 | Livraison 2 | G6 · Protocole de tests | `docs/TESTS.md` + PDF | ✅ **Validé par l'utilisateur** | idem |
-| Livraison 3 | G7 · Arbres de choix narratifs | `docs/CHOIX.md` + PDF (C1-C4, 3 fins) | ⏳ En attente de validation | — |
+| Livraison 3 | G7 · Arbres de choix narratifs | `docs/CHOIX.md` + PDF (C1-C4, 3 fins) | ✅ **Validé par l'utilisateur** | « Ok validé » |
+| Livraison 4 | G7b · Rendus par moteur | `renders/` (5 images IA) + **`renders.html`** + reco Godot 4 HD-2D | ⏳ En attente de validation | — |
 
 ## Décisions en attente de ton retour
 
