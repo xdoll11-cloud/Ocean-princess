@@ -14,6 +14,7 @@ var foes: Array = []
 var over := false
 var round_hits := {}
 var round_num := 1
+var log_lines: Array = []
 
 var root: Control
 var foes_box: HBoxContainer
